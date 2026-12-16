@@ -3,12 +3,12 @@ from pathlib import Path
 import json,subprocess,shutil
 from PIL import Image, ImageEnhance,ImageOps
 root=Path(__file__).resolve().parents[1]
-dest=root/'dist/病理读片室 2.2'
+dest=root/'dist/PathoNova 2.2.1'
 run=root/'runs/gross_v21'
 def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 def exe(*args):
-    subprocess.run([str(dest/'病理读片室.exe')]+list(map(str,args)),cwd=dest,creationflags=subprocess.CREATE_NO_WINDOW,check=True,timeout=260)
+    subprocess.run([str(dest/'PathoNova.exe')]+list(map(str,args)),cwd=dest,creationflags=subprocess.CREATE_NO_WINDOW,check=True,timeout=260)
 for dll in ['QtMultimedia.pyd','Qt5/bin/Qt5Multimedia.dll','Qt5/plugins/audio/qtaudio_windows.dll',
             'Qt5/plugins/audio/qtaudio_wasapi.dll']:
     assert (dest/'PyQt5'/dll).is_file(),dll
@@ -17,6 +17,7 @@ for f in ['ui_check.json','study_map.png']:
     shutil.copy2(dest/f,run/f);(dest/f).unlink()
 ui=read(run/'ui_check.json')
 print(ui,flush=True)
+assert not ui['free'] and ui['title'].startswith('PathoNova') and ui['version']=='2.2.1'
 assert ui['home'] and ui['shader'] and ui['spiral'] and ui['pages']==[0,1,2,3,4,0,1]
 assert ui['muted_playback'] and ui['mute_stopped'] and ui['quiet_routes']
 assert set(ui['ready_sounds'])=={'star%d'%i for i in range(7)}|{'open','home','tab','tap'}

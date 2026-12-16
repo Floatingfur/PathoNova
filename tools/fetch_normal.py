@@ -51,7 +51,7 @@ def tile(row, x, y, offline):
             raise FileNotFoundError(path)
         if not hasattr(THREAD, 'session'):
             s = requests.Session()
-            s.headers['User-Agent'] = 'SliceIdentify-Study/2 (histology dictionary educational use)'
+            s.headers['User-Agent'] = 'PathoNova-Study/2 (histology dictionary educational use)'
             s.mount('https://', HTTPAdapter(max_retries=Retry(
                 total=2, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504))))
             THREAD.session = s

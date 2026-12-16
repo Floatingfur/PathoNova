@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data' / 'gross_public'
 HOSTS = {'thumb.wikimedia.org', 'upload.wikimedia.org', 'wwwn.cdc.gov'}
-USER_AGENT = 'SliceIdentifyCourseProject/1.0 (teaching, gross pathology curation) Python/requests'
+USER_AGENT = 'PathoNovaCourseProject/1.0 (teaching, gross pathology curation) Python/requests'
 
 
 def read(path):

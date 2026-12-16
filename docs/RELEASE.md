@@ -1,6 +1,10 @@
-# 星辰 · 病理读片室 v2.2.0
+# PathoNova v2.2.1 · 星辰 · 病理读片室
 
-Windows x64 离线免费版。解压整个文件夹，双击 **SliceIdentify.exe** 即可启动，保持所有子目录在原位。无需账号、Python 或额外模型。
+> 于微观之中，见万千星辰。
+
+请下载 **PathoNova-v2.2.1-win-x64.zip**。本次更新统一了程序名、星图和窗口标题。首次启动会保留上一版免费版的音效偏好。
+
+适用于 Windows x64。解压整个文件夹，双击 **PathoNova.exe** 即可启动，保持所有子目录在原位。无需账号、Python 或额外模型。
 
 - 大体标本和病理切片使用独立相册，可批量添加本地文件和文件夹。
 - 单图浏览支持缩放和平移，双图对照支持分别复位。
@@ -11,4 +15,4 @@ Windows x64 离线免费版。解压整个文件夹，双击 **SliceIdentify.exe
 
 本项目按 GNU GPL v3.0 发布，不提供任何担保。参阅 LICENSE 及 licenses/SOURCES.md。
 
-[本版本对应源码和构建说明](https://github.com/Floatingfur/slice_identify/tree/v2.2.0)
+[本版本对应源码和构建说明](https://github.com/Floatingfur/PathoNova/tree/v2.2.1)

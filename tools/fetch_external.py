@@ -33,7 +33,7 @@ PATIENT_MAP = ('https://huggingface.co/datasets/JSGe-AI/HiESD/resolve/'
 MAP_SHA256 = 'f3ab7a37c7915d5c241a3e1399c8b428c03061cd6086f364b0f29aa3e983db67'
 PERMITTED_HOSTS = {'ndownloader.figshare.com', 'thumb.wikimedia.org', 'huggingface.co',
                    'upload.wikimedia.org', 'wwwn.cdc.gov', 'pmc-oa-opendata.s3.amazonaws.com'}
-AGENT = 'SliceIdentifyCourseProject/1.0 (teaching, microscopy curation) Python/requests'
+AGENT = 'PathoNovaCourseProject/1.0 (teaching, microscopy curation) Python/requests'
 
 
 def download(url):

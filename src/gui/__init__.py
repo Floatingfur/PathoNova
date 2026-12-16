@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""病理切片智能识别系统 · GUI 包。
+"""PathoNova · 星辰 · 病理读片室 · GUI 包。
 
 本包只依赖 PyQt5 / Pillow / 标准库；模型推理由 :mod:`inference`
 提供（模型未就绪时自动降级为 Mock 演示引擎，见 ``worker.py``）。
@@ -16,7 +16,7 @@ import csv
 import json
 import sys
 
-APP_NAME = "病理切片智能识别系统"
+APP_NAME = "PathoNova · 星辰 · 病理读片室"
 VERSION = "1.1"
 WINDOW_TITLE = "%s v%s" % (APP_NAME, VERSION)
 MODEL_DISPLAY_NAME = "SliceCLIP ViT-B/16"

@@ -12,15 +12,40 @@ from PyQt5.QtWidgets import QApplication
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 import study_app
+from branding import NAME, VERSION, import_settings
+
+
+def check_settings():
+    with TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        for free in (False, True):
+            suffix = 'Free' if free else ''
+            old = base / ('SliceIdentify' + suffix)
+            new = base / (NAME + suffix)
+            old.mkdir()
+            setting = b'sound=false' if free else b'sound=true'
+            (old / 'study.ini').write_bytes(setting)
+            (old / 'atlas_progress.json').write_bytes(b'[3, 5]')
+            import_settings(new, free)
+            assert (new / 'study.ini').read_bytes() == setting
+            assert (new / 'atlas_progress.json').exists() == (not free)
+            if not free:
+                assert (new / 'atlas_progress.json').read_bytes() == b'[3, 5]'
+            (new / 'study.ini').write_bytes(b'new preferences')
+            import_settings(new, free)
+            assert (new / 'study.ini').read_bytes() == b'new preferences'
+            assert (old / 'study.ini').read_bytes() == setting
 
 
 def test():
+    check_settings()
     app = QApplication([])
     app.setStyle('Fusion')
     app.setStyleSheet(study_app.CSS)
     with TemporaryDirectory() as tmp, patch.object(study_app, 'BUNDLE', Path(tmp) / 'missing'):
         window = study_app.Window(persist=False, free=True)
         window.setAttribute(Qt.WA_DontShowOnScreen)
+        assert window.windowTitle().startswith(NAME) and VERSION in window.windowTitle()
         window.resize(1020, 650)
         window.show()
         QTest.qWait(180)

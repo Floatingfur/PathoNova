@@ -2,9 +2,9 @@
 """PyInstaller 打包配置（onedir 模式）。
 
 用法（在项目根目录）:
-  .venv_app\\Scripts\\pyinstaller.exe --noconfirm --clean build\\slice_identify.spec
+  .venv_app\\Scripts\\pyinstaller.exe --noconfirm --clean build\\legacy.spec
 
-产物: dist/SliceIdentify/SliceIdentify.exe + models/final/...
+产物: dist/PathoNova-Legacy/PathoNova.exe + models/final/...
 模型文件随包分发，exe 启动后通过 sys._MEIPASS 定位 models/final。
 """
 import os
@@ -59,7 +59,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="SliceIdentify",
+    name="PathoNova",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -81,5 +81,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="SliceIdentify",
+    name="PathoNova-Legacy",
 )

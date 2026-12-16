@@ -4,6 +4,7 @@ from pathlib import Path
 from PyQt5.QtCore import Qt,QPointF,QRectF,QSize,QStandardPaths
 from PyQt5.QtGui import (QIcon,QPixmap,QPainter,QPen,QColor,QPainterPath,QLinearGradient,QFont)
 from PyQt5.QtWidgets import QWidget,QPushButton,QAbstractButton
+from branding import NAME, CHINESE_NAME, TAGLINE
 from star_audio import SoundButton
 from star_feedback import stardust
 from star_art import glint,star_icon,halo
@@ -223,9 +224,13 @@ class StudyHome(QWidget):
         if self.flight is not None:p.setOpacity(1.-.75*ease(effect*2))
         x=w*.035
         glint(p,x+6,34,9,'#f7ddb0')
-        ink(p,x+23,39,'星 辰     /     P A T H O L O G Y',12,'#eedcbb',True,False)
-        ink(p,x,88 if h>700 else 78,'病理读片室',39 if h>700 else 33,'#fffdf9',True,False,True)
-        ink(p,x,119 if h>700 else 106,'选择星系，开启复习',14,'#c5cfe7',False,False)
+        ink(p,x+23,39,CHINESE_NAME,14,'#eedcbb',True,False)
+        wordmark=QFont('Georgia')
+        wordmark.setPixelSize(46 if h>700 else 38)
+        wordmark.setBold(True)
+        p.setFont(wordmark);p.setPen(QColor('#fffdf9'))
+        p.drawText(QPointF(x-1,90 if h>700 else 80),NAME)
+        ink(p,x,119 if h>700 else 106,TAGLINE,14,'#c5cfe7',False,False)
         for i,(xx,yy,size,tint,alpha) in enumerate(self.galaxies()):
             if self.flight==i:continue
             pt=self.positions[i]

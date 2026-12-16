@@ -1961,7 +1961,7 @@ class AboutPage(BasePage):
         v.addWidget(self._build_architecture())
         v.addWidget(self._build_dataset())
         v.addWidget(self._build_disclaimer())
-        footer = QLabel("PyQt5 5.15 · ONNX Runtime · Chinese-CLIP ViT-B/16 · 病理切片智能识别系统 v1.1")
+        footer = QLabel("PyQt5 5.15 · ONNX Runtime · Chinese-CLIP ViT-B/16 · PathoNova · 星辰 · 病理读片室 v1.1")
         footer.setAlignment(Qt.AlignCenter)
         footer.setStyleSheet("color:%s; font-size:10px; background:transparent;" % theme.FAINT)
         v.addWidget(footer)
@@ -2186,7 +2186,7 @@ REPORT_TEMPLATE = Template("""<!DOCTYPE html>
 <body>
 <div class="page">
   <header>
-    <div class="brand">Pathology Slide AI <span>病理切片智能识别系统 v1.1</span></div>
+    <div class="brand">PathoNova <span>星辰 · 病理读片室 v1.1</span></div>
     <h1>病理切片智能识别报告</h1>
     <div class="meta">生成时间：$generated_at · 模型：$model_note</div>
   </header>
@@ -2216,7 +2216,7 @@ REPORT_TEMPLATE = Template("""<!DOCTYPE html>
     <div class="card"><h3>标本编号</h3><p class="slide">$slide_no</p>
       <h3 style="margin-top:14px">教学考点</h3><p>$exam</p></div>
   </div>
-  <footer>本报告由「病理切片智能识别系统 v1.1」自动生成，仅用于病理教学与切片识别辅助，
+  <footer>本报告由「PathoNova · 星辰 · 病理读片室 v1.1」自动生成，仅用于病理教学与切片识别辅助，
   不能替代病理医师诊断。模型输出存在不确定性，临床诊断请以病理医师镜下诊断为准。</footer>
 </div>
 </body>

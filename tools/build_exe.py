@@ -7,7 +7,6 @@
 """
 import os
 import sys
-import shutil
 import subprocess
 import zipfile
 import time
@@ -15,14 +14,14 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 BUILD = os.path.join(ROOT, "build")
-APP_NAME = "病理切片识别系统"
+APP_NAME = "PathoNova-Legacy"
 VER = "v1.1"
 
-USAGE = """病理切片智能识别系统 {ver}
+USAGE = """PathoNova · 星辰 · 病理读片室 {ver}
 =====================================
 
 一、启动
-  双击「病理切片识别系统.exe」即可。首次启动约 3-8 秒（加载视觉模型）。
+  双击「PathoNova.exe」即可。首次启动约 3-8 秒（加载视觉模型）。
   请勿把 exe 单独拷走——models 文件夹必须与 exe 在同一目录。
 
 二、单张识别
@@ -50,7 +49,7 @@ USAGE = """病理切片智能识别系统 {ver}
   - 识别很慢：关闭其他占用 CPU 的程序；批量识别会多线程占用 CPU。
 
 七、目录说明
-  病理切片识别系统.exe   主程序
+  PathoNova.exe   主程序
   models\\final\\         模型（ONNX + 类别知识卡 + 元信息 + 代表图）
   使用说明.txt           本文件
 """
@@ -70,9 +69,9 @@ def clean_workdir_trap():
     python38.dll / _internal 等运行时文件，双击只会弹错误框。
     这是用户最容易误点的地方，构建完成后必须清掉。
     """
-    work = os.path.join(BUILD, "slice_identify")
+    work = os.path.join(BUILD, "legacy")
     removed = []
-    for name in ("SliceIdentify.exe", "SliceIdentify.pkg", "SliceIdentify.exe.notanexecutable"):
+    for name in ("PathoNova.exe", "PathoNova.pkg", "PathoNova.exe.notanexecutable"):
         p = os.path.join(work, name)
         if os.path.exists(p):
             try:
@@ -84,8 +83,8 @@ def clean_workdir_trap():
         f.write(
             "本文件夹只存放 PyInstaller 的中间构建文件，不能双击运行。\n\n"
             "请运行以下位置的主程序：\n"
-            "  ..\\dist\\病理切片识别系统\\病理切片识别系统.exe\n\n"
-            "（build/ 下的 SliceIdentify.exe 是半成品，缺少 python38.dll 与 _internal，\n"
+            "  ..\\dist\\PathoNova-Legacy\\PathoNova.exe\n\n"
+            "（build/ 下的 PathoNova.exe 是半成品，缺少 python38.dll 与 _internal，\n"
             "  双击只会报错；构建脚本 tools/build_exe.py 已自动清理它。）\n"
         )
     if removed:
@@ -101,20 +100,12 @@ def main():
         raise SystemExit("缺少 %s" % pyinstaller)
 
     run([pyinstaller, "--noconfirm", "--clean",
-         os.path.join(BUILD, "slice_identify.spec")], cwd=ROOT)
+         os.path.join(BUILD, "legacy.spec")], cwd=ROOT)
 
-    src_dir = os.path.join(DIST, "SliceIdentify")
-    if not os.path.isdir(src_dir):
-        raise SystemExit("打包产物不存在: %s" % src_dir)
     final_dir = os.path.join(DIST, APP_NAME)
-    if os.path.isdir(final_dir):
-        shutil.rmtree(final_dir)
-    os.rename(src_dir, final_dir)
-
-    old_exe = os.path.join(final_dir, "SliceIdentify.exe")
-    new_exe = os.path.join(final_dir, "%s.exe" % APP_NAME)
-    if os.path.exists(old_exe):
-        os.rename(old_exe, new_exe)
+    new_exe = os.path.join(final_dir, "PathoNova.exe")
+    if not os.path.isfile(new_exe):
+        raise SystemExit("打包产物不存在: %s" % new_exe)
 
     with open(os.path.join(final_dir, "使用说明.txt"), "w", encoding="utf-8") as f:
         f.write(USAGE.format(ver=VER))

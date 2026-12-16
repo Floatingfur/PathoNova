@@ -47,7 +47,8 @@ def default_model_dir():
                   os.path.join(exe_dir, "_internal", "models", "final"),
                   os.path.join(resource_path(), "models", "final")]
     cands.append(os.path.join(resource_path(), "models", "final"))
-    cands.append(os.path.join(os.path.expanduser("~"), ".slice_identify", "models", "final"))
+    for folder in (".pathonova", ".slice_identify"):  # Preserve older user installations.
+        cands.append(os.path.join(os.path.expanduser("~"), folder, "models", "final"))
     for c in cands:
         if c and os.path.exists(os.path.join(c, "model.onnx")):
             return c

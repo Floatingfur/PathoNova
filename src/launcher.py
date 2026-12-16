@@ -43,7 +43,7 @@ def _excepthook(exc_type, exc, tb):
 def _selftest(args):
     """无界面自检：加载模型并对给定图片推理，结果写入 exe 同级 selftest.txt。
 
-    用法: 病理切片识别系统.exe --selftest 图片路径
+    用法: PathoNova.exe --selftest 图片路径
     """
     out = os.path.join(_log_dir(), "selftest.txt")
     lines = []

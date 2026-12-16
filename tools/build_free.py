@@ -11,12 +11,12 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from collect_notices import collect, bundle_modules
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / 'dist' / 'SliceIdentify-Free'
-ARCHIVE = ROOT / 'dist' / 'SliceIdentify-Free-v2.2.0-win-x64.zip'
+APP = ROOT / 'dist' / 'PathoNova-Free'
+ARCHIVE = ROOT / 'dist' / 'PathoNova-v2.2.1-win-x64.zip'
 
 
 def check_payload():
-    allowed = {'SliceIdentify.exe', 'base_library.zip', 'LICENSE', 'README.md', 'assets/history.json'}
+    allowed = {'PathoNova.exe', 'base_library.zip', 'LICENSE', 'README.md', 'assets/history.json'}
     allowed.update('assets/sounds/' + s + '.wav' for s in
                    ['star%d' % i for i in range(7)] + ['tap', 'tab', 'home', 'open'])
     missing = {name for name in allowed if not (APP / name).is_file()}
@@ -58,11 +58,12 @@ def verify(zipfile):
             raise RuntimeError('Failed archive integrity check')
         z.extractall(tmp)
         folder = Path(tmp) / APP.name
-        subprocess.run([str(folder / 'SliceIdentify.exe'), '--smoke', '--verify-ui'],
+        subprocess.run([str(folder / 'PathoNova.exe'), '--smoke', '--verify-ui'],
                        check=True, cwd=folder, timeout=100, creationflags=subprocess.CREATE_NO_WINDOW)
         report = json.loads((folder / 'ui_check.json').read_text(encoding='utf8'))
         print(report, flush=True)
-        if not (report['free'] and report['home'] and report['mute_stopped'] and
+        if not (report['title'].startswith('PathoNova') and report['version'] == '2.2.1' and
+                report['free'] and report['home'] and report['mute_stopped'] and
                 report['quiet_routes'] and report['pages'] == [0, 1, 2, 3, 4, 0, 1]):
             raise RuntimeError('Free edition navigation failed')
         if report['ready_sounds'] and (len(report['ready_sounds']) != 11 or not report['muted_playback']):
@@ -73,7 +74,7 @@ def main():
     if '--package-only' not in sys.argv:
         subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm',
                         '--workpath', 'work/free_pack', 'build/free.spec'], cwd=ROOT, check=True)
-    if not (APP / 'SliceIdentify.exe').is_file():
+    if not (APP / 'PathoNova.exe').is_file():
         raise RuntimeError('Build the free viewer before packaging')
     collect(APP, '--offline' in sys.argv)
     shutil.copyfile(ROOT / 'LICENSE', APP / 'LICENSE')

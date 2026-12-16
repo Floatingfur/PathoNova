@@ -1,4 +1,4 @@
-# 开发与构建
+# PathoNova 开发与构建
 
 ## 运行免费版
 
@@ -22,12 +22,14 @@ py -3.8 -m venv .venv_app
 
 ## 打包免费版
 
+应用名称、中文名、宣传语和版本号在 `src/branding.py` 定义。免费版和本地版都使用 `PathoNova.exe`，两个版本的设置各自保存。首次启动只从对应旧版复制尚不存在的偏好文件。静音启动测试不会迁移设置。
+
 ~~~powershell
 & .venv_app/Scripts/python.exe tools/build_free.py
-Get-FileHash -Algorithm SHA256 dist/SliceIdentify-Free-v2.2.0-win-x64.zip
+Get-FileHash -Algorithm SHA256 dist/PathoNova-v2.2.1-win-x64.zip
 ~~~
 
-构建会重建 `dist/SliceIdentify-Free`，请不要在该目录里保存自己的图片。脚本按 `build/free.spec` 打包、收集第三方声明并检查文件和内嵌模块，然后在临时目录解压并测试成品。构建工具可能从上游获取带 SHA-256 校验的许可文本。离线重打包时需先备齐这些声明。发布时只选择已经验证的免费版 ZIP 与 `dist/SHA256SUMS.txt`，不要打包整个 dist。
+构建会重建 `dist/PathoNova-Free`，请不要在该目录里保存自己的图片。脚本按 `build/free.spec` 打包、收集第三方声明并检查文件和内嵌模块，然后在临时目录解压并测试成品。构建工具可能从上游获取带 SHA-256 校验的许可文本。离线重打包时需先备齐这些声明。发布时只选择已经验证的免费版 ZIP 与 `dist/SHA256SUMS.txt`，不要打包整个 dist。
 
 ## 研究版代码
 
@@ -40,7 +42,7 @@ Get-FileHash -Algorithm SHA256 dist/SliceIdentify-Free-v2.2.0-win-x64.zip
 | `src/encode_gross.py`、`src/train_gross.py`、`src/refit_gross.py` | 大体标本分支的训练和复拟合 |
 | `tools/fetch_*.py`、`tools/get_*.py` | 单独执行的数据及模型获取工具，使用前需核对来源与授权 |
 | `tools/build_study.py`、`build/study.spec` | 只用于本机的完整构建，产物包含私有资源，不能用作本项目公开 Release |
-| `src/gui/`、`src/launcher.py`、`build/slice_identify.spec` | 旧版研究代码，独立于当前免费版 |
+| `src/gui/`、`src/launcher.py`、`build/legacy.spec` | 旧版研究代码，独立于当前免费版 |
 
 本地推理的额外依赖见 `requirements-study.txt`。训练使用独立环境，`requirements-train.txt` 列出主要依赖，CUDA 和 PyTorch 需与设备匹配。只有重新检测图片文字时才需要 RapidOCR。训练、评测和私有打包脚本需要自备授权材料，不能仅靠仓库复现既有模型。
 

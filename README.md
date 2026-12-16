@@ -1,14 +1,16 @@
-# 星辰 · 病理读片室
+# PathoNova · 星辰 · 病理读片室
 
-[**下载 Windows 64 位免费版**](https://github.com/Floatingfur/slice_identify/releases/latest/download/SliceIdentify-Free-v2.2.0-win-x64.zip) · [发布说明与校验文件](https://github.com/Floatingfur/slice_identify/releases/tag/v2.2.0) · [开发与构建](docs/DEVELOPMENT.md) · [GPLv3](LICENSE)
+> 于微观之中，见万千星辰。
+
+[**下载 Windows 64 位免费版**](https://github.com/Floatingfur/PathoNova/releases/download/v2.2.1/PathoNova-v2.2.1-win-x64.zip) · [发布说明与校验文件](https://github.com/Floatingfur/PathoNova/releases/tag/v2.2.1) · [开发与构建](docs/DEVELOPMENT.md) · [GPLv3](LICENSE)
 
 把自己的大体标本照片和病理切片分开整理，放大观察，也可以把两张图片并排对照。准备自测时，把病名写在文件名中，抽题后先看图回忆，再显示答案。
 
-![病理读片室免费版星图，包含大体标本、病理切片、单图浏览、双图对照、使用指南和两种自测](docs/free-home.png)
+![PathoNova 病理读片室免费版星图，包含大体标本、病理切片、单图浏览、双图对照、使用指南和两种自测](docs/free-home.png)
 
 ## 第一次使用
 
-1. 下载 Release 中的 `SliceIdentify-Free-v2.2.0-win-x64.zip`，解压整个文件夹，双击 **SliceIdentify.exe**。无需登录或安装 Python。
+1. 下载 Release 中的 `PathoNova-v2.2.1-win-x64.zip`，解压整个文件夹，双击 **PathoNova.exe**。无需登录或安装 Python。
 2. 点击 **大体标本** 或 **病理切片**，拖入图片或选择文件夹。两个相册相互独立，按文件名筛选。导入文件夹会包含子目录。
 3. 点击 **随机自测** 隐藏题名。回忆后点 **显示文件名**，切换下一张会再次隐藏。点击 **结束自测** 恢复搜索。
 
@@ -19,7 +21,7 @@
 | 返回星图 | 点击导航栏左侧按钮，或按 `Alt + Home` |
 | 安静复习 | `Ctrl + M` 切换音效。星图右上角可暂停动画 |
 
-免费版支持 JPEG、PNG、BMP、WebP、TIFF。多页图像仅读取首页。数字全切片请先导出普通图片。图片只在本机打开，退出后需重新添加。清空列表不会删除原文件。应用只记住音效开关。
+免费版支持 JPEG、PNG、BMP、WebP、TIFF。多页图像仅读取首页。数字全切片请先导出普通图片。图片只在本机打开，退出后需重新添加。清空列表不会删除原文件。应用只记住音效开关。首次启动时会沿用上一版的静音偏好。
 
 ## 版本范围
 

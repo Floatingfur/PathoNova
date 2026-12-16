@@ -1,7 +1,7 @@
-"""SliceIdentify v2: a private, offline atlas and interactive recognition workbench."""
+"""PathoNova: an offline atlas and interactive recognition workbench."""
 import os,sys,random,re,csv,html,io,traceback
 from pathlib import Path
-from PyQt5.QtCore import Qt,QSize,QThread,pyqtSignal,QUrl,QTimer
+from PyQt5.QtCore import Qt,QSize,QThread,pyqtSignal,QUrl,QTimer,QStandardPaths
 from PyQt5.QtGui import QPixmap,QImage,QIcon,QDesktopServices,QKeySequence,QPainter,QPen,QColor
 from PyQt5.QtWidgets import (QApplication,QWidget,QMainWindow,QLabel,QVBoxLayout,QHBoxLayout,
     QFrame,QListWidget,QListWidgetItem,QLineEdit,QComboBox,QPushButton,QStackedWidget,
@@ -12,6 +12,7 @@ from study_vision import ROOT,BUNDLE,load,WSI
 from gross_labels import SITE,SITES
 from star_feedback import TapRipple
 from star_audio import SoundBank,SoundButton
+from branding import NAME, CHINESE_NAME, VERSION, import_settings
 from star_home import StudyHome,glyph,star_icon
 
 TEXT='#1d2948';TEAL='#5056b5';DIM='#62708b';AMBER='#93501c'
@@ -657,7 +658,7 @@ class Recognize(QWidget):
                 import base64
                 d=self.results[0];buff=io.BytesIO();d['preview'].save(buff,'JPEG',quality=91)
                 out=['<meta charset="utf-8"><style>body{font:16px/1.7 Microsoft YaHei;max-width:840px;margin:auto;color:#1d2948}</style>',
-                    '<h1>病理复习记录 · '+KIND[d['kind']]+'</h1><p>仅作课程复习，不能用于临床诊断。'+html.escape(d['note'])+'</p>',
+                    '<h1>PathoNova · 病理复习记录 · '+KIND[d['kind']]+'</h1><p>仅作课程复习，不能用于临床诊断。'+html.escape(d['note'])+'</p>',
                     '<img style="max-width:100%;max-height:500px" src="data:image/jpeg;base64,'+base64.b64encode(buff.getvalue()).decode()+'">']
                 if d.get('match'):
                     ref=d['match']
@@ -770,14 +771,14 @@ class Window(QMainWindow):
         self.engine=None;self.active_job=None;self.reveal=None
         self.resize(1340,832);self.setMinimumSize(1020,650)
         self.sound=SoundBank(self,persist)
-        self.setWindowTitle('星辰 · 病理读片室    2.2.0 免费版' if free else '星辰 · 病理读片室    2.2')
+        self.setWindowTitle(f'{NAME}  |  {CHINESE_NAME}    {VERSION}' + (' 免费版' if free else ' 本地版'))
         self.setWindowIcon(QIcon(star_icon(64)))
         shell=NightFrame();shell.setObjectName('shell')
         self.setCentralWidget(shell);outer=layout(shell,0,0)
         nav=QFrame();nav.setObjectName('nav');line=QHBoxLayout(nav)
         line.setContentsMargins(22,12,20,12);line.setSpacing(7)
         logo=QLabel();logo.setPixmap(star_icon(38))
-        line.addWidget(logo);line.addWidget(label('星辰读片室',19,'white',True));line.addSpacing(15)
+        line.addWidget(logo);line.addWidget(label(NAME,19,'white',True));line.addSpacing(15)
         self.start_button=button('✦  返回星图',lambda:self.switch(5),'tab')
         self.start_button.setCheckable(True);line.addWidget(self.start_button)
         self.buttons=[]
@@ -842,7 +843,11 @@ def main(free=False):
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling,True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps,True)
     app=QApplication(sys.argv);app.setStyle('Fusion');app.setStyleSheet(CSS)
-    app.setApplicationName('SliceIdentifyFree' if free else 'SliceIdentify')
+    app.setApplicationName(NAME + ('Free' if free else ''))
+    app.setApplicationDisplayName(NAME)
+    app.setApplicationVersion(VERSION)
+    if '--smoke' not in sys.argv:
+        import_settings(QStandardPaths.writableLocation(QStandardPaths.AppLocalDataLocation), free)
     win=Window(persist='--smoke' not in sys.argv,free=free)
     if '--smoke' in sys.argv:win.setAttribute(Qt.WA_DontShowOnScreen,True)
     win.show()
@@ -852,7 +857,7 @@ def main(free=False):
                 import json
                 path=Path(sys.executable).parent if getattr(sys,'frozen',False) else ROOT/'work'
                 path.mkdir(exist_ok=True,parents=True)
-                result=dict(free=win.free,renderer=win.home.renderer,shader=bool(win.home.scene.program),
+                result=dict(free=win.free,title=win.windowTitle(),version=app.applicationVersion(),renderer=win.home.renderer,shader=bool(win.home.scene.program),
                     home=win.stack.currentWidget() is win.home,pages=[])
                 result['ready_sounds']=win.sound.ready()
                 cues=[]
