@@ -388,6 +388,10 @@ export class RecognizerPage {
     for (let i = 0, j = 0; i < px.length; i += 4) {
       vector[j++] = px[i]; vector[j++] = px[i + 1]; vector[j++] = px[i + 2];
     }
+    // On a slow network the model can finish before the 11 demo images were
+    // preloaded. Wait for the fingerprint index so an exact demo copy still
+    // gets its independent "本地原图匹配" banner on the first result.
+    await this.app.ensureAtlasPixels();
     this.localMatch = this.app.findLocalMatch(vector);
     // Store a compressed preview for the HTML export.
     try {
