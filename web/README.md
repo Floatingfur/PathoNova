@@ -81,7 +81,8 @@ web/
 
 ```powershell
 cd web
-pwsh ./scripts/deploy-pages.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy-pages.ps1
+# 若本机 Git 配置了失效代理，可仅对本次发布绕过：在末尾追加 -Direct
 ```
 
 公开链接：<https://floatingfur.github.io/PathoNova/>。根 README 与 GitHub 仓库 Homepage 均可指向该地址。
