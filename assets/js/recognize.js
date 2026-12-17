@@ -84,6 +84,7 @@ export class RecognizerPage {
     this.previewDataUrl = '';
     this.result = null;
     this.selected = -1;
+    this.matchVector = null;
     this.localMatch = null;
     this.busy = false;
     this.token = 0;
@@ -272,6 +273,7 @@ export class RecognizerPage {
     this.previewUrl = '';
     this.previewDataUrl = '';
     this.result = null;
+    this.matchVector = null;
     this.selected = -1;
   }
 
@@ -308,6 +310,18 @@ export class RecognizerPage {
       if (token !== this.token) return;
       await this._validateAndMatch(img, displayUrl);
       if (token !== this.token) return;
+      // If the demo-atlas fingerprints were still loading when the result was
+      // prepared, attach the independent local match as soon as they arrive.
+      this.app.ensureAtlasPixels().then(() => {
+        if (token !== this.token || this.localMatch || !this.matchVector) return;
+        const late = this.app.findLocalMatch(this.matchVector);
+        if (!late) return;
+        this.localMatch = late;
+        if (this.result) {
+          this.result = { ...this.result, match: late };
+          this._renderSuccess(this.result);
+        }
+      });
       const engine = await this.app.getEngine((progress) => {
         if (token !== this.token) return;
         if (progress && typeof progress === 'object') {
@@ -391,7 +405,8 @@ export class RecognizerPage {
     // On a slow network the model can finish before the 11 demo images were
     // preloaded. Wait for the fingerprint index so an exact demo copy still
     // gets its independent "本地原图匹配" banner on the first result.
-    await this.app.ensureAtlasPixels();
+    this.matchVector = vector;
+    await this.app.ensureAtlasPixels(1600);
     this.localMatch = this.app.findLocalMatch(vector);
     // Store a compressed preview for the HTML export.
     try {
