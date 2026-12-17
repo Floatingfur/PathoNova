@@ -144,8 +144,8 @@ class App {
     }
     this._renderRoute(route, { initial: true });
     this.appEl.dataset.ready = 'true';
-    // Let the static-hosted preview pixels load in the background; recognition works without them.
-    this._loadAtlasPixels();
+    // Preload the tiny 32x32 demo-atlas fingerprints once; recognition awaits this before matching.
+    this._atlasPixelsPromise = this._loadAtlasPixels();
     window.addEventListener('resize', () => this._syncStarArt(), { passive: true });
   }
 
@@ -250,6 +250,11 @@ class App {
     this.atlasPixels = values.filter(Boolean);
   }
 
+  ensureAtlasPixels() {
+    if (!this._atlasPixelsPromise) this._atlasPixelsPromise = this._loadAtlasPixels();
+    return this._atlasPixelsPromise;
+  }
+
   findLocalMatch(vector) {
     if (!vector || !this.atlasPixels.length) return null;
     const distance = (a, b) => {
@@ -291,6 +296,7 @@ class App {
   async matchFile(file) {
     let item = null;
     try {
+      await this.ensureAtlasPixels();
       item = makeLocalItem(file);
       const url = await resolveDisplayUrl(item);
       const img = await loadImageElement(url);
