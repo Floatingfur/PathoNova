@@ -232,7 +232,12 @@ class App {
   async _loadAtlasPixels() {
     const loadOne = async (row) => {
       try {
-        const img = await loadImageElement(row.url);
+        // A stalled example image must not keep the whole local-match index
+        // (or the recognition result that waits briefly for it) pending forever.
+        const img = await Promise.race([
+          loadImageElement(row.url),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('示例图预载超时')), 15000))
+        ]);
         const canvas = document.createElement('canvas');
         canvas.width = 32; canvas.height = 32;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -250,9 +255,19 @@ class App {
     this.atlasPixels = values.filter(Boolean);
   }
 
-  ensureAtlasPixels() {
+  async ensureAtlasPixels(timeoutMs = 0) {
     if (!this._atlasPixelsPromise) this._atlasPixelsPromise = this._loadAtlasPixels();
-    return this._atlasPixelsPromise;
+    if (!timeoutMs) return this._atlasPixelsPromise;
+    let timer = null;
+    try {
+      await Promise.race([
+        this._atlasPixelsPromise,
+        new Promise((resolve) => { timer = setTimeout(resolve, timeoutMs); })
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    return this.atlasPixels;
   }
 
   findLocalMatch(vector) {
