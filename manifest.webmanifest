@@ -1,0 +1,19 @@
+{
+  "name": "PathoNova · 星辰 · 病理读片室 — 2.2 网页演示",
+  "short_name": "PathoNova",
+  "description": "不用下载的病理读片室：本地整理、放大对照与文件名自测。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050817",
+  "theme_color": "#050817",
+  "icons": [
+    {
+      "src": "./assets/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
