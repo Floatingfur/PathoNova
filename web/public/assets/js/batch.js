@@ -1,5 +1,5 @@
 import {
-  ACCEPT_LABEL, collectDroppedFiles, fileListFromInput, isSupportedName, sortFolderFiles
+  ACCEPT_LABEL, collectDroppedFiles, fileListFromInput, isSupportedName, modelInputFor, sortFolderFiles
 } from './files.js';
 import { normalizePrediction } from './recognize.js';
 
@@ -221,7 +221,7 @@ export class BatchPage {
         this.refs.status.textContent = `正在本机识别第 ${i + 1} / ${pendingItems.length} 张…`;
         try {
           const [raw, match] = await Promise.all([
-            engine.predict(item.file, { mode, site }),
+            modelInputFor(item.file).then((modelInput) => engine.predict(modelInput, { mode, site })),
             this.app.matchFile(item.file)
           ]);
           if (raw && raw.unsupported) throw new Error(raw.note || '本机网页演示暂未加载该类型的识别模型。');

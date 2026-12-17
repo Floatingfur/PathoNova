@@ -153,6 +153,21 @@ test('Ctrl+V 粘贴本机切片并在本机识别；真实映射与证据切换'
   await expect(page.locator('[data-recognize-evidence]')).not.toBeEmpty();
 });
 
+test('TIFF 本机切片：先由 UTIF 在内存中解码，再交给切片模型真实识别', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await openApp(page, '#/recognize');
+  await page.locator('#recognize-file').setInputFiles(fixture('本机脂肪瘤_验证.tif'));
+  await waitRecognizeDone(page);
+  await expect(page.locator('[data-recognize-caption]')).toHaveText('模型候选  ·  切片');
+  await expect(page.locator('[data-recognize-info]')).toContainText('本机脂肪瘤_验证.tif');
+  await expect(page.locator('#recognize-viewer')).toHaveAttribute('data-state', 'image');
+  const names = await page.locator('#candidate-list .cand-name').allTextContents();
+  expect(names).toHaveLength(5);
+  await expect(page.locator('[data-recognize-evidence]')).not.toBeEmpty();
+  expect(errors).toEqual([]);
+});
+
 test('批量识别：多图本机识别、表格字段、双击查看详情、CSV 导出与清空', async ({ page }) => {
   const files = [microBreast, microNormal];
   await openApp(page, '#/batch');

@@ -1,7 +1,7 @@
 import { ImageViewer } from './viewer.js';
 import {
   ACCEPT_LABEL, collectDroppedFiles, disposeItem, fileListFromInput, isSupportedName,
-  loadImageElement, makeLocalItem, resolveDisplayUrl
+  loadImageElement, makeLocalItem, modelInputFor, resolveDisplayUrl
 } from './files.js';
 import { renderEvidence } from './evidence.js';
 
@@ -324,7 +324,9 @@ export class RecognizerPage {
       });
       if (token !== this.token) return;
       this.refs.status.textContent = '正在本机提取切片特征并排序候选…';
-      const raw = await engine.predict(file, { mode: this.refs.mode.value, site: this.refs.site.value });
+      const modelInput = await modelInputFor(file);
+      if (token !== this.token) return;
+      const raw = await engine.predict(modelInput, { mode: this.refs.mode.value, site: this.refs.site.value });
       if (token !== this.token) return;
       if (raw && raw.unsupported) {
         this.result = null;
@@ -334,7 +336,7 @@ export class RecognizerPage {
         this.refs.warning.textContent = '';
         this.refs.evidence.replaceChildren();
         if (this.previewUrl) {
-          this.viewer.setItem({ id: `recognize-preview:${this.currentItem.id}`, name: this.currentName, url: this.previewUrl, builtIn: true });
+          this.viewer.setItem({ id: `recognize-preview:${this.currentItem.id}`, name: this.currentName, url: this.previewUrl, _resolvedUrl: this.previewUrl, builtIn: true });
         }
         return;
       }
@@ -403,7 +405,7 @@ export class RecognizerPage {
   }
 
   _renderSuccess(d) {
-    const previewItem = { id: `recognize-preview:${this.currentItem.id}`, name: this.currentName, url: this.previewUrl, builtIn: true };
+    const previewItem = { id: `recognize-preview:${this.currentItem.id}`, name: this.currentName, url: this.previewUrl, _resolvedUrl: this.previewUrl, builtIn: true };
     this.viewer.setItem(previewItem);
     this.refs.info.textContent = `${this.currentName}   ·   滚轮缩放`;
     this.refs.caption.textContent = `模型候选  ·  ${d.site || KIND[d.kind]}`;

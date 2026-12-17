@@ -73,6 +73,7 @@ export function disposeItem(item) {
  * Returns a blob URL for the decoded bitmap. Everything stays in this tab.
  */
 export async function resolveDisplayUrl(item) {
+  if (item._resolvedUrl) return item._resolvedUrl;
   if (!isTiffName(item.name)) return item.url;
   if (item._tiffUrl) return item._tiffUrl;
   const UTIF = window.UTIF;
@@ -125,6 +126,24 @@ export function loadImageElement(url) {
     probe.onerror = () => reject(new Error('图片无法读取'));
     probe.src = url;
   });
+}
+
+/**
+ * The recognition engine accepts a File/Blob decodable by the browser. TIFF is
+ * decoded by UTIF for the on-page viewer, so hand the engine that in-memory PNG
+ * blob instead of the original TIFF bytes. Everything still stays in this tab.
+ */
+export async function modelInputFor(file) {
+  if (!isTiffName(file.name)) return file;
+  const item = makeLocalItem(file);
+  try {
+    const url = await resolveDisplayUrl(item);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('TIFF 解码失败');
+    return await response.blob();
+  } finally {
+    disposeItem(item);
+  }
 }
 
 export function fileListFromInput(input) {

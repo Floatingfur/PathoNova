@@ -36,10 +36,10 @@
 
 ## 验证
 
-- **E2E（真实 Edge）：** `cd web; npm test` → **21 passed / 0 failed，约 1.0 分钟**：
+- **E2E（真实 Edge）：** `cd web; npm test` → **22 passed / 0 failed，约 1.1 分钟**：
   - `shell.spec.mjs` 5 条：研究版七入口、动态计数、原版文案、暂停/音效、11 段 WAV、星尘转场、返回星图/继续复习、五导航/七路由、快捷键、无效 hash；
   - `atlas.spec.mjs` 8 条：目录默认/证据卡、别名/章节/资料筛选、无结果、盲测整套隐藏与恢复、多图翻页、跨图谱配对往返+状态保留、未配对的禁用提示、查看器缩放/平移/双击/复位、已浏览与继续复习（刷新持久化）；
-  - `recognition.spec.mjs` 3 条：真实微模型识别、候选与依据切换、本地原图匹配跳转、导出 HTML、重新识别、gross 诚实提示、损坏图错误；`Ctrl+V` 粘贴；批量 2 张 micro、序号/字段、CSV、双击详情、清空；
+  - `recognition.spec.mjs` 4 条：真实微模型识别、候选与依据切换、本地原图匹配跳转、导出 HTML、重新识别、gross 诚实提示、损坏图错误；`Ctrl+V` 粘贴；TIFF 经 UTIF 内存解码后真实识别与预览；批量 2 张 micro、序号/字段、CSV、双击详情、清空；
   - `privacy.spec.mjs` 2 条：真实识别期间仅同源 GET 静态模型、无外部请求/非 GET、无 POST 数据、无浏览器存储、CSP 外部 fetch 被阻断、刷新后不保留；静态审计无课程图谱、统计脚本、私有路径、未授权存储写入；
   - `responsive.spec.mjs` 3 条：1340×832、768×900、390×844 不横向溢出、主控件/页脚可见、手机卡片不重叠、图谱/识别/批量/报告可读。
 - **界面对照：** 原版研究版 16 张 1340×832 真机截图与本版 8 张文档截图（`docs/web-demo-*.png`）人工逐页核对；星图、图谱、盲测、识别空态/结果、批量表与评测页布局一致；仅演示数据量与原版不同。
@@ -55,11 +55,11 @@
 | [`web/public/assets/js/engine.js`](../web/public/assets/js/engine.js) | 浏览器本机切片识别引擎（原版 micro/router/overview 推理链） |
 | [`web/public/models/NOTICE.md`](../web/public/models/NOTICE.md) | 模型来源、量化/float16 改动、许可全文索引、未纳入的 gross 说明 |
 | [`web/README.md`](../web/README.md) | 功能对照、数据与功能边界、隐私模型、验证、开发/发布说明与预览 |
-| [`web/tests/`](../web/tests/) | 21 条 Playwright E2E 与合成测试夹具 |
+| [`web/tests/`](../web/tests/) | 22 条 Playwright E2E 与合成/公开图测试夹具 |
 | [`web/scripts/`](../web/scripts/) | `serve`、`build-demo-data.py`、`make-fixtures.py`、`capture-docs.mjs`、`deploy-pages.ps1`（含 `-Direct`） |
 | [`docs/web-demo-home.png`](web-demo-home.png) 等 8 张 | 新界面文档截图（首页、图谱、盲测、识别空态/结果、批量、评测、手机） |
 | [`docs/PathoNova-2.2-web-demo-retro.md`](PathoNova-2.2-web-demo-retro.md) | 本总结 |
-| `work/study-reference/`、`work/model-scout/` | 本机参考截图/报告与模型验证记录（`.gitignore` 忽略，不上传） |
+| `work/study-reference/`、`work/model-scout/` | 本机参考截图/报告与模型验证记录（`.gitignore` 忽略，不上传）；模型验证报告副本见 [`web/MODEL_VERIFICATION.md`](../web/MODEL_VERIFICATION.md) |
 
 ## 遗留与风险
 

@@ -54,7 +54,7 @@
 | `public/assets/js/engine.js` | 浏览器推理、预处理、pool/combine/ranking、overview 裁剪、取消信号与进度 | ~43 KB |
 
 - 实测环境：Microsoft Edge / Windows / 普通 HTTP 静态服务（无 COOP/COEP），单线程 WASM；首次加载模型约 1.2–1.7 秒（本地静态服务；公网取决于下载 58.7 MB 的速度），单张切片识别约 **3.5–4.3 秒**（含解码与双编码器推理）。模型与 ORT 由浏览器 HTTP 缓存/已加载会话复用，后续识别不重复下载。
-- **精度与量化差异：** 4 张公开许可示例 micro 图在浏览器量化模型上的 Top-1 与原版 FP32 基线 **4/4 一致**；另外 6 张本地测试 micro 图（验证过程用，不入库）在对齐重采样后 Top-1 **6/6 一致**。首选排序分相对 FP32 的偏移约 0.002–0.05，个别样本 Top-5 的中间顺序可能改变。评分是排序分，不是校准概率。量化方式、结果与验证记录见 `public/models/NOTICE.md` 与 `work/model-scout/REPORT.md`（后者仅本机开发记录，不随站点发布）。
+- **精度与量化差异：** 4 张公开许可示例 micro 图在浏览器量化模型上的 Top-1 与原版 FP32 基线 **4/4 一致**；另外 6 张本地测试 micro 图（验证过程用，不入库）在对齐重采样后 Top-1 **6/6 一致**。首选排序分相对 FP32 的偏移约 0.002–0.05，个别样本 Top-5 的中间顺序可能改变；`overview` 在原本就低 margin 的弱样本上量化后可能翻转首选（原版自身也标为 weak）。评分是排序分，不是校准概率。**原模型本身的错误也会如实保留**：例如公开的脂肪瘤 H&E 示例，原版 FP32 与本机模型同样首选「胃印戒细胞癌」（分数约 0.64，weak，领先仅约 0.006），本地原图匹配仍正确指向脂肪瘤。量化方式、结果与验证记录见 [`public/models/NOTICE.md`](public/models/NOTICE.md) 与 [`MODEL_VERIFICATION.md`](MODEL_VERIFICATION.md)。
 - **许可：** Lunit DINO 预训练编码器为 Lunit Public License（仅非商业）；DINOv2 为 Apache-2.0；ONNX Runtime Web 为 MIT。许可全文在 `public/models/licenses/`，模型来源、转换和量化记录在 `public/models/NOTICE.md`。本项目免费非商业使用。
 
 ## 明确的数据与功能边界
@@ -71,7 +71,7 @@
 | 大体标本识别 | **未加载**：原版依赖 DINOv2-base 343MB + DINOv2-large 1.21GB 双编码器，远超静态托管与浏览器演示预算。模式与部位下拉保留原版位置，但会如实提示「未加载大体识别模型」，不编造候选 | 可用（96 类，58 张留出集首选 22 张） |
 | 批量识别 | 自动逐张本机识别 micro；自动分型判为大体的图片会如实显示该行失败原因，不伪造首选 | micro + gross 全部 |
 | 数字全切片文件 | `.svs/.ndpi/.mrxs/.scn/.bif` 不直接读取，请先导出普通图片或全景图 | 通过 OpenSlide 读取 |
-| 本地图片类型 | JPEG、PNG、BMP、WebP、TIFF（浏览器内 UTIF 解码） | 另含 WSI 格式与 OpenSlide 路径 |
+| 本地图片类型 | JPEG、PNG、BMP、WebP、TIFF（TIFF 首帧由 UTIF 在内存解为 PNG 后再预览并交给模型；不读取多页/WSI） | 另含 WSI 格式与 OpenSlide 路径 |
 | 数据与评测 | 展示桌面研究版随附指标并明确标注；不是当前量化网页模型的重新评测 | 原版随附评测记录 |
 
 我们的判断：在“不公开上传本地 967 张课程图片与私有训练资料”的前提下，可以公开的是（1）公开许可示例图，（2）为让识别功能可真实运行所必需的模型权重转换产物（原编码器与推理头，且已注明许可与限制）。因此网页把**切片识别做成真实可用的功能**，把**本地课程图谱与大体识别大模型留在桌面端**，并在界面、说明与评测页中明确说明，而不是用假候选或假图谱冒充原版。
@@ -81,7 +81,7 @@
 1. **用户图片不出标签页。** 文件选择、文件夹选择、拖拽或粘贴得到的 `File` 在内存中以 Blob URL / `File.arrayBuffer()` 解码；识别与本地原图匹配都在当前标签页的 Canvas 与 WASM 中完成；没有后端接口、没有图片上传、没有 `XMLHttpRequest` / `sendBeacon` / 表单提交。
 2. **不落盘图片。** 不写入 localStorage、sessionStorage、IndexedDB 或 Cache Storage；刷新/关闭后图片及其文件名不保留。`<img>` 的 `blob:` 仅存在于本页内存。
 3. **只持久化两类非图片数据。** 与桌面版对应：音效开关 `pathonova-demo:sound`，以及已浏览的演示图谱编号 `pathonova-study:history`（纯整数数组，不含文件名、路径或图片；用于原版「已浏览 / 继续复习」）。两键都可在浏览器站点数据中一键清除。
-4. **CSP 技术兜底。** `default-src 'self'`；模型、字体、音效、页面资源全部同源；`connect-src 'self'`；`img-src 'self' blob: data:`；`worker-src 'self' blob:`；`script-src 'self' 'wasm-unsafe-eval'`（本机 WASM 推理必需）；`form-action 'none'`、`object-src 'none'`。对外部 `fetch` 的拦截有自动测试验证。站点没有统计、广告、第三方字体或 CDN 请求——首次进入识别页时只会向**同一静态站点**下载公开模型文件。
+4. **CSP 技术兜底。** `default-src 'self'`；模型、字体、音效、页面资源全部同源；`connect-src 'self' blob:`（`blob:` 仅用于读取本页在内存中生成的 TIFF→PNG 预览，不允许任何外部主机）；`img-src 'self' blob: data:`；`worker-src 'self' blob:`；`script-src 'self' 'wasm-unsafe-eval'`（本机 WASM 推理必需）；`form-action 'none'`、`object-src 'none'`。对外部 `fetch` 的拦截有自动测试验证。站点没有统计、广告、第三方字体或 CDN 请求——首次进入识别页时只会向**同一静态站点**下载公开模型文件。
 5. **HTML 报告 / CSV 导出只保存到你的设备。** 由浏览器 Blob 下载，不经过服务器。
 
 自动测试 `tests/privacy.spec.mjs` 会监听真实识别全过程的所有请求、检查只出现同源 GET 静态资源、验证两轮本机识别后没有新的外联、检查 CSP 阻断外部 `fetch`、检查存储与刷新行为。
@@ -100,7 +100,7 @@ npm test -- tests/recognition.spec.mjs  # 只跑真实切片识别 / 批量识�
 
 `scripts/build-demo-data.py` 从 `public/demo/credits.json`、11 张公开许可示例图与本地 `models/study/book.json` 的短教学要点生成 `public/demo/{atlas,book,report}.json`。它不复制任何本地课程图片、私有清单或图谱索引。`scripts/make-fixtures.py` 生成测试专用的抽象色卡与损坏文件（`SYNTHETIC TEST IMAGE / NOT MEDICAL`），不属站点资源。`scripts/capture-docs.mjs` 可重拍 `docs/web-demo-*.png`。
 
-测试覆盖（全部使用真实 Edge）：研究版七入口与五导航、焦点/快捷键；图谱目录、搜索别名/章节/资料筛选、无结果、诊断依据、配对往返、盲测隐藏整套答案与恢复、多图翻页、浏览历史与继续复习；图像查看器滚轮/拖动/双击/复位；真实量化切片模型识别（自动分型、micro、gross 诚实提示、候选切换与依据、本地原图匹配跳转、lookup、导出 HTML、重新识别、损坏图片）；`Ctrl+V` 粘贴；批量识别全流程、双击详情、CSV 导出与清空；隐私与静态审计；1340×832、768×900、390×844 的桌面/平板/手机布局；11 段原版 WAV 音效可加载。
+测试覆盖（22 条，全部使用真实 Edge）：研究版七入口与五导航、焦点/快捷键；图谱目录、搜索别名/章节/资料筛选、无结果、诊断依据、配对往返、盲测隐藏整套答案与恢复、多图翻页、浏览历史与继续复习；图像查看器滚轮/拖动/双击/复位；真实量化切片模型识别（自动分型、micro、gross 诚实提示、候选切换与依据、本地原图匹配跳转、lookup、导出 HTML、重新识别、损坏图片）；`Ctrl+V` 粘贴；**TIFF 经 UTIF 内存解码后的真实识别与预览**；批量识别全流程、双击详情、CSV 导出与清空；隐私与静态审计；1340×832、768×900、390×844 的桌面/平板/手机布局；11 段原版 WAV 音效可加载。
 
 ## 发布
 

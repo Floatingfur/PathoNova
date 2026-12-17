@@ -69,7 +69,7 @@
 - 推理：默认 `ort.env.wasm.numThreads = 1`；可选 `threads` 但无跨源隔离时自动回退单线程。`ExecutionProviders: ['wasm']`，权重为 INT8 动态量化图。
 - 图片输入解码：`File`/`Blob` 走 `createImageBitmap`（带 EXIF 方向），也接受 URL（同源或允许 CORS）。**不会**把图片字节通过 `fetch`/XHR 发往任何服务器。
 - 缓存：模型随站点静态文件由浏览器 HTTP 缓存复用；不写 IndexedDB / Cache Storage / localStorage，不保存用户图片或识别结果。
-- 更多性能、验证与接入说明见仓库 `work/model-scout/REPORT.md`（开发工作目录，不随网页发布）。
+- 更多性能、验证与接入说明见仓库中的 [`web/MODEL_VERIFICATION.md`](../../MODEL_VERIFICATION.md)。（该报告来自开发工作目录的验证记录；原始工作目录不随网页发布。）
 
 ## 5. 免责声明与引用
 
