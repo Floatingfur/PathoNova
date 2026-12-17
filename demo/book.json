@@ -1,0 +1,831 @@
+{
+  "acute_proliferative_glomerulonephritis": {
+    "name": "急性弥漫性增生性肾小球肾炎",
+    "chapter": "第十三章 泌尿系统疾病",
+    "aliases": [
+      "大红肾",
+      "蚤咬肾",
+      "急性肾小球肾炎",
+      "急性弥漫性毛细血管内增生性肾小球肾炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肾小球弥漫增大",
+      "内皮及系膜细胞增生，伴中性粒细胞、单核细胞浸润",
+      "毛细血管腔狭窄或闭塞",
+      "肾小管内可见管型"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "acute_suppurative_appendicitis": {
+    "name": "急性化脓性阑尾炎",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "急性蜂窝织炎性阑尾炎",
+      "化脓性阑尾炎",
+      "蜂窝织炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "阑尾壁全层大量中性粒细胞弥漫浸润",
+      "炎性水肿、纤维蛋白渗出",
+      "浆膜面有纤维蛋白和中性粒细胞"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "aortic_atherosclerosis": {
+    "name": "主动脉粥样硬化（粥样斑块）",
+    "chapter": "第九章 心血管系统疾病",
+    "aliases": [
+      "主动脉粥样硬化晚期",
+      "粥瘤",
+      "动脉粥样硬化",
+      "纤维帽"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "内膜斑块状增厚，表层纤维帽",
+      "深层无定形坏死物、针状胆固醇结晶裂隙",
+      "边缘见泡沫细胞、肉芽组织",
+      "中膜受压萎缩"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "bacillary_dysentery": {
+    "name": "细菌性痢疾（急性期）",
+    "chapter": "第十八章 传染病",
+    "aliases": [
+      "急性细菌性痢疾",
+      "菌痢",
+      "假膜性肠炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "黏膜充血、水肿、浅表坏死",
+      "中性粒细胞、巨噬细胞浸润",
+      "纤维蛋白、坏死组织、炎细胞等形成假膜"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "chronic_gastric_ulcer": {
+    "name": "慢性胃溃疡",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "胃溃疡",
+      "良性溃疡",
+      "消化性溃疡"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "黏膜缺损，常深达肌层",
+      "底部由浅入深为渗出、坏死、肉芽组织、瘢痕四层",
+      "底部小动脉壁可增厚、管腔狭窄"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "chronic_lung_congestion": {
+    "name": "慢性肺淤血",
+    "chapter": "第三章 局部血液循环障碍",
+    "aliases": [
+      "肺褐色硬化",
+      "褐色硬化",
+      "心衰细胞"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肺泡壁毛细血管扩张、淤血",
+      "肺泡间隔增厚、纤维化",
+      "肺泡腔内水肿、出血",
+      "心衰细胞（吞噬含铁血黄素的巨噬细胞）"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "colorectal_adenocarcinoma": {
+    "name": "结直肠腺癌",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "结肠腺癌",
+      "结直肠腺癌",
+      "大肠腺癌",
+      "肠腺癌"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "不规则异型腺体，排列紊乱",
+      "细胞可呈多层，核大小不一",
+      "腺样癌组织可浸润黏膜下层"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "coronary_atherosclerosis": {
+    "name": "冠状动脉粥样硬化",
+    "chapter": "第九章 心血管系统疾病",
+    "aliases": [
+      "冠脉粥样硬化",
+      "冠心病",
+      "冠状动脉粥样硬化性心脏病"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "内膜偏心性增厚，管腔狭窄",
+      "表层纤维帽",
+      "深层粥样坏死、针状胆固醇裂隙",
+      "周边可见泡沫细胞"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "diphtheria": {
+    "name": "气管白喉（假膜性炎）",
+    "chapter": "第四章 炎症",
+    "aliases": [
+      "白喉",
+      "纤维素性炎",
+      "纤维蛋白性炎",
+      "浮膜性炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "黏膜坏死",
+      "纤维蛋白、中性粒细胞与坏死组织等构成假膜"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "esophageal_squamous_cell_carcinoma": {
+    "name": "食管鳞状细胞癌",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "食管鳞癌",
+      "食道鳞癌",
+      "食道鳞状细胞癌",
+      "食管癌"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "异型鳞状细胞成巢浸润间质",
+      "分化好者癌巢中央见角化珠",
+      "可见细胞间桥"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "gastric_adenocarcinoma": {
+    "name": "胃腺癌",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "胃癌",
+      "管状腺癌"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "大小不一、形状不规则的腺样结构",
+      "异型腺上皮排列紊乱、可呈多层",
+      "核大小不一，核分裂象多",
+      "可见浸润性生长"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "gastric_mucinous_carcinoma": {
+    "name": "胃黏液腺癌（胶样癌）",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "黏液癌",
+      "胃黏液癌",
+      "胃粘液癌",
+      "胃胶样癌",
+      "胃粘液腺癌"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "异型腺上皮浸润生长",
+      "分泌大量黏液"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "gastric_signet_ring_carcinoma": {
+    "name": "胃印戒细胞癌",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "胃印戒细胞癌",
+      "胃低黏附性癌",
+      "印戒细胞",
+      "低粘附性癌"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "癌细胞富含黏液，呈印戒样",
+      "细胞低黏附，呈弥漫浸润"
+    ],
+    "micro_pages": "",
+    "micro_note": "教材将印戒细胞癌归入低黏附性癌，与黏液腺癌分列。",
+    "modelClass": true,
+    "demo": true
+  },
+  "granulation_tissue": {
+    "name": "肉芽组织",
+    "chapter": "第二章 损伤的修复",
+    "aliases": [
+      "创伤修复",
+      "新生毛细血管"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "新生薄壁毛细血管垂直创面生长",
+      "成纤维细胞增生",
+      "伴炎症细胞浸润"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "hemorrhagic_pulmonary_infarct": {
+    "name": "肺出血性梗死",
+    "chapter": "第三章 局部血液循环障碍",
+    "aliases": [
+      "肺梗死",
+      "出血性梗死"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肺组织凝固性坏死，肺泡轮廓尚存",
+      "肺泡腔、小支气管腔及间质充满红细胞",
+      "灶周充血、水肿、出血"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "hepatocellular_carcinoma": {
+    "name": "肝细胞癌",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "肝癌",
+      "原发性肝癌",
+      "HCC"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "癌细胞可似肝细胞，异型性不一",
+      "呈梁状、假腺管状或团片状",
+      "血窦样血管丰富，间质少"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "hypertensive_nephrosclerosis": {
+    "name": "高血压肾（良性小动脉性肾硬化）",
+    "chapter": "第九章 心血管系统疾病",
+    "aliases": [
+      "肾细动脉硬化",
+      "原发性颗粒性固缩肾",
+      "高血压肾",
+      "细动脉性肾硬化"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "入球动脉玻璃样变，壁厚腔窄",
+      "肾小球硬化或玻璃样变",
+      "相应肾小管萎缩，间质纤维化",
+      "部分肾小球代偿肥大、肾小管扩张"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "invasive_breast_carcinoma": {
+    "name": "乳腺浸润性癌（非特殊型）",
+    "chapter": "第十四章 生殖系统和乳腺疾病",
+    "aliases": [
+      "浸润性导管癌",
+      "乳腺癌",
+      "乳腺非特殊型浸润性癌",
+      "乳腺浸润性导管癌"
+    ],
+    "gross": [
+      "灰白质硬，无包膜、界不清",
+      "树根状浸润周围",
+      "可见乳头下陷或皮肤橘皮样变"
+    ],
+    "gross_pages": "286–287",
+    "gross_note": "",
+    "micro": [
+      "癌细胞突破导管基膜，浸润间质",
+      "异型细胞呈巢状或团索状，核分裂象多",
+      "间质致密纤维组织增生"
+    ],
+    "micro_pages": "286–287",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "liver_abscess": {
+    "name": "肝脓肿",
+    "chapter": "第四章 炎症",
+    "aliases": [
+      "多发性肝脓肿",
+      "细菌性肝脓肿",
+      "化脓性炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肝组织局限性液化坏死",
+      "大量中性粒细胞及脓细胞聚集",
+      "灶周充血、水肿、炎细胞浸润"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "liver_steatosis": {
+    "name": "肝脂肪变",
+    "chapter": "第一章 细胞和组织的适应与损伤",
+    "aliases": [
+      "脂肪肝",
+      "肝细胞脂肪变",
+      "脂肪变性"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肝细胞肿大、变圆",
+      "胞质内大小不等的圆形脂滴空泡",
+      "大空泡将核挤向一侧"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "lobar_pneumonia": {
+    "name": "大叶性肺炎（灰色肝样变期）",
+    "chapter": "第十章 呼吸系统疾病",
+    "aliases": [
+      "大叶性肺炎",
+      "灰色肝变期",
+      "灰色肝样变期",
+      "纤维蛋白性肺炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肺泡腔充满纤维蛋白及中性粒细胞",
+      "纤维蛋白经肺泡间孔相连",
+      "肺泡壁毛细血管受压，腔内红细胞少"
+    ],
+    "micro_pages": "",
+    "micro_note": "本卡为考试所示灰色肝样变期。",
+    "modelClass": true,
+    "demo": true
+  },
+  "lobular_pneumonia": {
+    "name": "小叶性肺炎",
+    "chapter": "第十章 呼吸系统疾病",
+    "aliases": [
+      "支气管肺炎",
+      "融合性小叶性肺炎",
+      "融合性支气管肺炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "以细支气管为中心的灶性化脓性炎",
+      "管腔及周围肺泡腔内大量中性粒细胞",
+      "灶周肺组织充血，可伴代偿性肺气肿"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "lymph_node_metastatic_carcinoma": {
+    "name": "淋巴结转移性癌",
+    "chapter": "第六章 肿瘤",
+    "aliases": [
+      "淋巴结转移癌",
+      "淋巴结转移性腺癌",
+      "淋巴结转移性鳞癌",
+      "淋巴道转移"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "淋巴结内见异型上皮性癌巢或腺样结构",
+      "癌细胞先聚于边缘窦",
+      "进展可累及全结及包膜"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "malignant_cell_atypia": {
+    "name": "恶性肿瘤细胞异型性",
+    "chapter": "第六章 肿瘤",
+    "aliases": [
+      "恶性瘤细胞",
+      "肿瘤异型性",
+      "细胞异型性"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "细胞大小、形态不一，可见瘤巨细胞",
+      "核大深染，核质比增高",
+      "核仁大、增多",
+      "核分裂象多，可见病理性核分裂"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "miliary_pulmonary_tuberculosis": {
+    "name": "急性粟粒性肺结核",
+    "chapter": "第十八章 传染病",
+    "aliases": [
+      "急性肺粟粒性结核病",
+      "肺粟粒性结核",
+      "结核结节",
+      "结核性肉芽肿",
+      "肺结核",
+      "朗汉斯巨细胞"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肺内多发结核结节",
+      "上皮样细胞、朗汉斯巨细胞",
+      "外围淋巴细胞和少量成纤维细胞",
+      "典型者中央干酪样坏死"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "myocardial_abscess": {
+    "name": "心肌脓肿",
+    "chapter": "第九章 心血管系统疾病",
+    "aliases": [
+      "心肌化脓性炎",
+      "细菌性心肌炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "心肌及间质多发小脓肿",
+      "大量中性粒细胞浸润",
+      "周围心肌变性、坏死"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "myocardial_infarction": {
+    "name": "心肌梗死",
+    "chapter": "第九章 心血管系统疾病",
+    "aliases": [
+      "心梗",
+      "心肌凝固性坏死"
+    ],
+    "gross": [
+      "不规则地图状梗死灶",
+      "早期苍白，后呈土黄色",
+      "晚期形成瘢痕"
+    ],
+    "gross_pages": "54、146–148",
+    "gross_note": "",
+    "micro": [
+      "心肌凝固性坏死，核碎裂、消失",
+      "胞质均质红染或见收缩带",
+      "间质水肿、中性粒细胞浸润"
+    ],
+    "micro_pages": "146–147",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "normal": {
+    "name": "正常组织形态（对照）",
+    "chapter": "正常组织学对照",
+    "aliases": [
+      "正常"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "当前视野更接近正常组织参考图。"
+    ],
+    "micro_pages": "",
+    "micro_note": "正常对照来自公开组织学图谱。局部像正常不等于整张切片正常。",
+    "modelClass": true,
+    "demo": true
+  },
+  "papillary_thyroid_carcinoma": {
+    "name": "甲状腺乳头状癌",
+    "chapter": "第十五章 内分泌系统疾病",
+    "aliases": [
+      "甲状腺乳头状腺癌",
+      "乳头状癌",
+      "毛玻璃核",
+      "沙粒体"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "乳头多分支，中央有纤维血管轴",
+      "核呈毛玻璃样、重叠",
+      "核沟及核内假包涵体",
+      "间质可见砂粒体"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "portal_cirrhosis": {
+    "name": "门脉性肝硬化",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "小结节型肝硬化",
+      "小结节性肝硬化",
+      "假小叶",
+      "肝硬化"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "正常小叶破坏，纤维间隔包绕假小叶",
+      "肝细胞排列紊乱，见变性、坏死及再生",
+      "中央静脉缺如、偏位或多个",
+      "间隔内炎细胞浸润"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "rapidly_progressive_glomerulonephritis": {
+    "name": "急进性肾小球肾炎",
+    "chapter": "第十三章 泌尿系统疾病",
+    "aliases": [
+      "新月体性肾小球肾炎",
+      "新月体肾炎",
+      "急进性肾炎"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "多数肾小球囊内形成新月体",
+      "以增生壁层上皮细胞、渗出单核细胞为主",
+      "囊腔狭窄或闭塞，毛细血管丛受压"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "renal_anemic_infarct": {
+    "name": "肾贫血性梗死",
+    "chapter": "第三章 局部血液循环障碍",
+    "aliases": [
+      "肾梗死",
+      "肾凝固性坏死"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肾小球、肾小管凝固性坏死",
+      "核消失，组织轮廓尚存",
+      "周围充血、出血及炎细胞浸润"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "skin_scc": {
+    "name": "皮肤鳞状细胞癌",
+    "chapter": "第六章 肿瘤",
+    "aliases": [
+      "皮肤鳞癌",
+      "鳞癌",
+      "角化珠",
+      "癌珠"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "异型鳞状细胞呈巢状浸润",
+      "高分化者癌巢中央见角化珠",
+      "可见细胞间桥"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "splenic_anemic_infarct": {
+    "name": "脾贫血性梗死（凝固性坏死）",
+    "chapter": "第三章 局部血液循环障碍",
+    "aliases": [
+      "脾梗死",
+      "脾凝固性坏死"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "脾组织凝固性坏死，轮廓尚存",
+      "胞质均质红染，核碎裂或消失",
+      "周围有充血、出血带"
+    ],
+    "micro_pages": "",
+    "micro_note": "",
+    "modelClass": true,
+    "demo": true
+  },
+  "lipoma": {
+    "name": "脂肪瘤",
+    "chapter": "第六章 肿瘤",
+    "aliases": [],
+    "gross": [
+      "常分叶状，有包膜",
+      "质软，切面黄色似脂肪"
+    ],
+    "gross_pages": "105",
+    "gross_note": "",
+    "micro": [
+      "瘤组织似正常脂肪组织"
+    ],
+    "micro_pages": "105",
+    "micro_note": "",
+    "demo": true
+  },
+  "renal_cell_carcinoma": {
+    "name": "肾细胞癌",
+    "chapter": "第十三章 泌尿系统疾病",
+    "aliases": [
+      "肾癌",
+      "肾细胞腺癌"
+    ],
+    "gross": [
+      "肾内圆形肿块，界清，可有假包膜",
+      "切面淡黄或灰白",
+      "出血、坏死等形成多彩外观"
+    ],
+    "gross_pages": "266",
+    "gross_note": "",
+    "micro": [],
+    "micro_pages": "",
+    "micro_note": "",
+    "demo": true
+  },
+  "medullary_breast_carcinoma": {
+    "name": "乳腺髓样癌",
+    "chapter": "第十四章 生殖系统和乳腺疾病",
+    "aliases": [
+      "乳腺髓样癌",
+      "髓样癌"
+    ],
+    "gross": [
+      "肿瘤边界相对清楚，切面灰白至灰黄，质地中等偏软",
+      "可伴出血、坏死或囊性变，确诊需结合组织学与免疫组化",
+      "属于浸润性乳腺癌的特殊类型，治疗与预后判断需专科病理评估"
+    ],
+    "gross_pages": "",
+    "gross_note": "演示教学要点：公开许可大体示例（来源标题 Medullary Carcinoma of the Breast, Mastectomy），不对应特定病例。",
+    "micro": [],
+    "micro_pages": "",
+    "micro_note": "",
+    "demo": true
+  },
+  "pregnancy_luteoma": {
+    "name": "妊娠黄体瘤",
+    "chapter": "第十四章 生殖系统和乳腺疾病",
+    "aliases": [
+      "妊娠期黄体瘤",
+      "妊娠黄体瘤病"
+    ],
+    "gross": [
+      "妊娠期卵巢多发或双侧实性结节，切面黄褐色至棕红色",
+      "可伴囊性变、出血或坏死，边界相对清楚",
+      "多数在分娩后自行消退；诊断需结合妊娠史"
+    ],
+    "gross_pages": "",
+    "gross_note": "演示教学要点：本图为公开许可的大体标本示例，具体诊断以组织病理和临床资料为准。",
+    "micro": [],
+    "micro_pages": "",
+    "micro_note": "",
+    "demo": true
+  },
+  "liver_cholestasis": {
+    "name": "肝胆汁淤积",
+    "chapter": "第十一章 消化系统疾病",
+    "aliases": [
+      "胆汁淤积",
+      "淤胆"
+    ],
+    "gross": [],
+    "gross_pages": "",
+    "gross_note": "",
+    "micro": [
+      "肝细胞胞质内可见黄褐色胆色素颗粒沉积，毛细胆管内可见胆栓",
+      "可伴肝细胞肿胀、羽毛样变性及汇管区炎症",
+      "常见于肝内外胆汁淤积；本图为 H&E 高倍示意，需结合临床与辅助染色"
+    ],
+    "micro_pages": "",
+    "micro_note": "演示教学要点：本图为公开许可的组织学示例，不对应特定病例。",
+    "demo": true
+  }
+}

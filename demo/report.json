@@ -1,0 +1,196 @@
+{
+  "version": "2.1",
+  "evaluation": {
+    "router_test": {
+      "n": 164,
+      "classes": 2,
+      "correct": 164,
+      "top1": 1.0,
+      "top3": 1.0,
+      "macro_recall": 1.0
+    },
+    "router_val": {
+      "n": 156,
+      "classes": 2,
+      "correct": 155,
+      "top1": 0.9936,
+      "top3": 1.0,
+      "macro_recall": 0.9881
+    },
+    "gross_test": {
+      "n": 58,
+      "classes": 38,
+      "correct": 22,
+      "top1": 0.3793,
+      "correct3": 39,
+      "top3": 0.6724,
+      "macro_recall": 0.3662,
+      "mrr": 0.5478
+    },
+    "gross_exam": {
+      "n": 54,
+      "classes": 36,
+      "correct": 21,
+      "top1": 0.3889,
+      "correct3": 37,
+      "top3": 0.6852,
+      "macro_recall": 0.3866,
+      "mrr": 0.5572
+    },
+    "micro_test": {
+      "n": 106,
+      "classes": 27,
+      "correct": 88,
+      "top1": 0.8302,
+      "top3": 0.9434,
+      "macro_recall": 0.8733,
+      "normal_n": 22,
+      "missed_normal": 3,
+      "false_normal": 1
+    },
+    "micro_val": {
+      "n": 114,
+      "classes": 29,
+      "correct": 98,
+      "top1": 0.8596,
+      "top3": 0.9561,
+      "macro_recall": 0.8058,
+      "normal_n": 28,
+      "missed_normal": 0,
+      "false_normal": 0
+    },
+    "photos": {
+      "n": 48,
+      "classes": 25,
+      "correct": 40,
+      "top1": 0.8333,
+      "top3": 0.9167,
+      "macro_recall": 0.8833,
+      "normal_n": 0,
+      "missed_normal": 0,
+      "false_normal": 0
+    },
+    "wsi_overview": {
+      "n": 36,
+      "classes": 6,
+      "correct": 29,
+      "top1": 0.8056,
+      "top3": 0.9444,
+      "macro_recall": 0.8198,
+      "normal_n": 0,
+      "missed_normal": 0,
+      "false_normal": 1
+    },
+    "wsi_bag": {
+      "n": 36,
+      "classes": 6,
+      "correct": 32,
+      "top1": 0.8889,
+      "top3": 0.9722,
+      "macro_recall": 0.9008,
+      "normal_n": 0,
+      "missed_normal": 0,
+      "false_normal": 0
+    },
+    "normal": {
+      "n": 22,
+      "classes": 1,
+      "correct": 19,
+      "top1": 0.8636,
+      "top3": 1.0,
+      "macro_recall": 0.8636,
+      "normal_n": 22,
+      "missed_normal": 3,
+      "false_normal": 0
+    },
+    "hiesd": {
+      "n": 10,
+      "classes": 1,
+      "correct": 10,
+      "top1": 1.0,
+      "top3": 1.0,
+      "macro_recall": 1.0,
+      "normal_n": 0,
+      "missed_normal": 0,
+      "false_normal": 0
+    },
+    "colon": {
+      "n": 200,
+      "classes": 2,
+      "correct": 198,
+      "top1": 0.99,
+      "top3": 1.0,
+      "macro_recall": 0.99,
+      "normal_n": 100,
+      "missed_normal": 1,
+      "false_normal": 1
+    },
+    "micro_exam": {},
+    "gross_with_true_site": {
+      "n": 58,
+      "classes": 38,
+      "correct": 30,
+      "top1": 0.5172,
+      "correct3": 52,
+      "top3": 0.8966,
+      "macro_recall": 0.5263,
+      "mrr": 0.7128
+    }
+  },
+  "models": {
+    "micro": {
+      "classes": 34
+    },
+    "gross": {
+      "classes": 96,
+      "single_group": 40
+    },
+    "router": {
+      "classes": 2
+    }
+  },
+  "gross_update": {
+    "added": 90,
+    "diseases": 41,
+    "missing": [
+      "bacillary_dysentery",
+      "brain_tb",
+      "caseous_pneumonia",
+      "chronic_dysentery",
+      "esophageal_carcinoma",
+      "fibrocavitary_tb",
+      "focal_pulmonary_tb",
+      "infiltrative_pulmonary_tb",
+      "lymph_node_tb",
+      "primary_complex_miliary_tb",
+      "typhoid_swelling",
+      "typhoid_ulcer"
+    ]
+  },
+  "previous_gross": {
+    "gross_test": {
+      "n": 58,
+      "classes": 38,
+      "correct": 19,
+      "top1": 0.3276,
+      "top3": 0.6897,
+      "macro_recall": 0.3487
+    },
+    "gross_val": {
+      "n": 42,
+      "classes": 30,
+      "correct": 18,
+      "top1": 0.4286,
+      "top3": 0.7143,
+      "macro_recall": 0.4
+    },
+    "gross_exam": {
+      "n": 54,
+      "classes": 36,
+      "correct": 17,
+      "top1": 0.3148,
+      "top3": 0.7037,
+      "macro_recall": 0.3264
+    }
+  }
+}
