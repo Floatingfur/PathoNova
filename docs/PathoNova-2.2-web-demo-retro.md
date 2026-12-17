@@ -8,7 +8,7 @@
 
 ## 结果
 
-- **在线地址：** <https://floatingfur.github.io/PathoNova/>（`gh-pages` 分支，HTTPS，GitHub Pages `built`）。
+- **在线地址：** <https://floatingfur.github.io/PathoNova/>（`gh-pages` 分支最终提交 `6580d50`，HTTPS，GitHub Pages `built`；对应主分支代码基线 `b51cc53`）。
 - **界面与排版：** 对照 `work/study-reference/REPORT.md` 的 16 张 1340×832 真机截图还原：
   - 星图：七旋涡、原版坐标与配色；中央为「图像识别 · 照片与数字全片」；「批量识别 · 文件夹与多图」「数据与评测 · 来源与结果」；两类自测副标「随机抽题」；「开始复习 · 大体标本」/「继续复习 · 类型 / 病名」、已浏览计数、医学年表与原版 11 段音效。
   - 研究版顶部五项「大体标本 / 病理切片 / 图像识别 / 批量识别 / 数据与评测」，不再有免费版的单图/双图/指南。
@@ -23,6 +23,7 @@
   - 性能：Edge 单线程 WASM、无 COOP/COEP，模型首次本地加载约 1.2–1.7 s（58.6 MB），识别约 3.5–4.3 s/张；模型只下载一次。
   - 精度：对齐重采样后，6 张本地 test micro 的 Top-1 与原版 FP32 基线 **6/6 一致**（`public_demo_python_baseline` 与浏览器验证）；4 张公开示例 micro **4/4 一致**（乳腺浸润性癌→乳腺浸润性癌 0.858 vs 0.864；胆汁淤积图→肝细胞癌 0.917 vs 0.921；正常回肠→正常对照 0.933 vs 0.885；肾小体→结直肠腺癌 0.810 vs 0.815）。首选分偏移约 0.002–0.05，排序分不是概率。
   - 本地原图匹配：用 11 张演示图谱的 32×32 像素指纹，在浏览器内匹配；与模型候选完全独立，可跳到对应图谱原图。
+  - TIFF：图谱与识别页均支持 TIFF 首帧（浏览器内 UTIF 解码为内存 PNG，再预览/交给模型，不落盘）；`Ctrl+V` 粘贴与批量队列同样可用。`README` 与 `NOTICE` 已说明只在 34 类内排序、原模型在弱样本上也会出错（如公开脂肪瘤 H&E 图首选胃印戒细胞癌，原版 FP32 同样如此）。
 - **本地数据边界：**
   - **未上传 967 张本地课程图谱/私有索引/训练原图**；演示图谱为 11 张 Wikimedia Commons 公开许可图片（8 个病变：5 大体 + 6 切片；含心肌梗死与脂肪瘤两组大体↔切片配对）。
   - 39 张诊断依据卡：34 个模型镜下类别 + 演示图谱额外 5 类（短教学要点；教材页码仅用于相关原版卡片）。
@@ -44,7 +45,9 @@
   - `responsive.spec.mjs` 3 条：1340×832、768×900、390×844 不横向溢出、主控件/页脚可见、手机卡片不重叠、图谱/识别/批量/报告可读。
 - **界面对照：** 原版研究版 16 张 1340×832 真机截图与本版 8 张文档截图（`docs/web-demo-*.png`）人工逐页核对；星图、图谱、盲测、识别空态/结果、批量表与评测页布局一致；仅演示数据量与原版不同。
 - **参考取证：** `work/study-reference/` 由独立子代理用真实研究版窗口（`Window(persist=False, free=False)`）抓取，含原生 2×、可见文字与运行几何；未进入公开仓库。
-- **发布：** `gh-pages` 仅包含 `web/public/` 的静态文件；本地/远端逐一比对一致。根 README 顶部与仓库 Homepage 已指向研究版网页演示。
+- **发布：** `main` 最终代码基线 `b51cc53`（之后仅可能追加文档提交），经 SSH 443 推送；`gh-pages` 最终提交 `6580d50`，GitHub Pages `built`、`https_enforced=true`。远端 `gh-pages` 的 70 个 blob 与本地 `HEAD:web/public` 逐一 SHA 相等（Git 归一化后共 80,261,758 字节；工作区含 CRLF 约 76.5 MB）。根 README 顶部、仓库 Homepage 与描述均已更新。
+- **发布过程中的网络问题与处置：** 部署脚本第一次 `-Direct` 推送成功（`afb0721`）；后续再跑时脚本的 HTTPS clone 在拉取阶段挂起。改用 GitHub Git Data API 在现有 `gh-pages` 树上增量创建 blob/tree/commit 并更新 ref（`afb0721 → 9bd968e → 2af0e56 → 6580d50`），不依赖本地重新克隆 76 MB 仓库。`deploy-pages.ps1` 已更新为仅放行两个白名单 ONNX 模型（仍拦截其他风险扩展名）并将单文件上限调至 30 MB；未来网络正常时仍可直接使用该脚本。
+- **线上验证（区分直连与本地回填）：** GitHub Pages 上的 HTML/CSS/JS、演示接口、页面加载、星图/图谱/盲测已直接访问验证；在本机网络下 `github.io` 对大模型文件的下载极不稳定（直连浏览器加载到 75% 后停滞、超时；`curl` 对大文件速度在数 KB/s 到 6 MB/s 之间波动），因此纯公网 CDN 下载 58.7 MB 模型未在本机测完。为验证**已部署的线上代码**，在真实 Edge 中打开 `https://floatingfur.github.io/PathoNova/`，仅将 `/models/`、`/assets/vendor/ort/` 与 11 张示例图通过 Playwright route 用本地逐字节相同的文件回填，其余 HTML/CSS/JS 均由线上返回；真实切片原图经完整识别得到 `乳腺浸润性癌（非特殊型）`、5 个候选与诊断依据、本地原图匹配横幅，全部请求同源 `floatingfur.github.io`，CSP 生效。本地真实静态站点上的 22 条 E2E 使用完全真实的网络下载并通过。结论：代码与部署正确；大模型首次加载耗时高度依赖访问者到 GitHub Pages 的带宽。
 
 ## 交付物
 
@@ -68,7 +71,8 @@
 - **模型量化与重采样**：Top-1 在验证样本上对齐（6/6 + 4/4），但 INT8 分数有轻微偏移、Top-5 中间顺序可能变化；只在 34 类范围内排序，不能排外或用于临床。
 - **WSI**：不支持 SVS/NDPI 等原生全片；overview 仅对普通栅格图有效。
 - **无 CI 工作流**：全部测试由本地 Playwright 执行；GitHub OAuth token 无 `workflow` scope，未添加 Actions。
-- **本机网络注意点**：Git/GitHub 直连偶有失败；本轮 `main` 用 SSH 443 推送，`gh-pages` 用部署脚本 `-Direct`（绕过失效 HTTPS 代理）推送。脚本默认路径未改。
+- **模型下载体验风险**：站点首次识别须下载约 58.7 MB 识别权重 + 14.9 MB ORT WASM，公共 GitHub Pages 在部分网络（含本次本机）对大文件速度很慢或停滞；界面会显示加载百分比，模型下载后由浏览器 HTTP 缓存复用。若用户受众网络差，建议后续将同一静态目录部署到更快的对象存储/CDN，或提供离线版目录，而不改变“本机推理、不上传本地图片”的架构。
+- **本机网络注意点**：Git/GitHub 直连偶有失败；本轮 `main` 用 SSH 443 推送；`gh-pages` 首次用部署脚本 `-Direct`，后续因 HTTPS clone 挂起改用 GitHub Git Data API 增量发布。
 - **验证报告：** `work/model-scout/REPORT.md` 与 `work/study-reference/REPORT.md` 为开发工作目录证据；公开仓库以 `web/README.md`、`web/public/models/NOTICE.md`、`docs/` 与测试为准。
 
 ## 经验教训
