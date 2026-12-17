@@ -1,8 +1,10 @@
 # PathoNova 2.2 公开免费版 · 演示示例图版权与许可
 
-本目录提供 8 张真实病理/组织学示例图：**4 张大体标本（gross）** 与 **4 张镜下组织学显微图（micro）**，用于 PathoNova 2.2 静态演示中的示例、自测与放大/平移浏览，不作为临床诊断依据。
+本目录提供 11 张真实病理/组织学示例图：**5 张大体标本（gross）** 与 **6 张镜下组织学显微图（micro）**，用于 PathoNova 2.2 静态演示中的示例、自测与放大/平移浏览，不作为临床诊断依据。
 
-许可信息于 2026-12-17 通过 Wikimedia Commons API 的 `imageinfo.extmetadata` 核验。全部图片均来自公开的 Wikimedia Commons，许可为 **Public domain、CC BY 3.0、CC BY-SA 3.0 或 CC BY-SA 4.0**，均允许再分发与改编，无 NC/ND 限制。
+其中追加的 3 张用于“同一病变的大体↔切片配对”演示：心肌梗死（既有大体＋新增镜下 H&E）、脂肪瘤（既有皮下脂肪瘤大体＋新增镜下 H&E）、乳腺髓样癌（新增乳腺大体＋既有乳腺癌 H&E）。
+
+许可信息于 2026-12-17 通过 Wikimedia Commons API 的 `imageinfo.extmetadata` 核验。全部图片均来自公开的 Wikimedia Commons，许可为 **Public domain、CC BY 3.0、CC BY-SA 2.0 / 3.0 / 4.0**，均允许再分发与改编，无 NC/ND 限制。
 
 ## 使用与改动说明
 
@@ -24,6 +26,9 @@
 | 6 | [`micro_liver_cholestasis_he.jpg`](micro_liver_cholestasis_he.jpg) | **肝胆汁淤积_HE染色** | 镜下组织学（micro） | Nephron | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Cholestasis_high_mag.jpg) |
 | 7 | [`micro_normal_ileum_he.jpg`](micro_normal_ileum_he.jpg) | **正常回肠组织_HE染色** | 镜下组织学（micro） | CoRus13 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Ileum_biopsy_with_lymphoid_tissue,_low_mag.jpg) |
 | 8 | [`micro_renal_corpuscle_he.jpg`](micro_renal_corpuscle_he.jpg) | **人肾小体_HE染色** | 镜下组织学（micro） | Microlifeart | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Lovely_heart.jpg) |
+| 9 | [`micro_myocardial_infarction_he.jpg`](micro_myocardial_infarction_he.jpg) | **心肌梗死_HE染色** | 镜下组织学（micro） | Monika Kujdowicz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:HE_myocardial_infarction_onset.jpg) |
+| 10 | [`micro_lipoma_he.jpg`](micro_lipoma_he.jpg) | **脂肪瘤_HE染色** | 镜下组织学（micro） | Nephron | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Lipoma_--_high_mag.jpg) |
+| 11 | [`gross_invasive_breast_carcinoma.jpg`](gross_invasive_breast_carcinoma.jpg) | **乳腺髓样癌_大体标本** | 大体标本（gross） | Ed Uthman, MD | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Medullary_Carcinoma_of_the_Breast,_Mastectomy.jpg) |
 
 ## 逐项署名与文件信息
 
@@ -123,3 +128,42 @@
 - **署名：** Microlifeart, "Lovely heart", CC BY-SA 4.0, via Wikimedia Commons; resized and recompressed for this demo.
 - **本地主图：** `1280×977` px，240,679 bytes（JPEG）
 - **本地缩略图：** [`thumbs/micro_renal_corpuscle_he.jpg`](thumbs/micro_renal_corpuscle_he.jpg)，`480×366` px，45,238 bytes（JPEG）
+
+### 9. 心肌梗死_HE染色 — `micro_myocardial_infarction_he.jpg`
+
+- **类型：** 镜下组织学（`micro`）
+- **作者：** Monika Kujdowicz
+- **许可：** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **来源页：** <https://commons.wikimedia.org/wiki/File:HE_myocardial_infarction_onset.jpg>
+- **原图 URL：** <https://upload.wikimedia.org/wikipedia/commons/e/e6/HE_myocardial_infarction_onset.jpg>
+- **原 Commons 标题：** HE myocardial infarction onset
+- **署名：** Monika Kujdowicz, "HE myocardial infarction onset", CC BY-SA 4.0, via Wikimedia Commons; resized and recompressed for this demo.
+- **本地主图：** `1400×1098` px，307,844 bytes（JPEG）
+- **本地缩略图：** [`thumbs/micro_myocardial_infarction_he.jpg`](thumbs/micro_myocardial_infarction_he.jpg)，`480×376` px，45,385 bytes（JPEG）
+- **标签备注：** 来源描述（波兰语意译）：心肌梗死初期，可见收缩带、横纹紊乱及细胞核崩解；H&E 染色。
+
+### 10. 脂肪瘤_HE染色 — `micro_lipoma_he.jpg`
+
+- **类型：** 镜下组织学（`micro`）
+- **作者：** Nephron
+- **许可：** [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- **来源页：** <https://commons.wikimedia.org/wiki/File:Lipoma_--_high_mag.jpg>
+- **原图 URL：** <https://upload.wikimedia.org/wikipedia/commons/0/04/Lipoma_--_high_mag.jpg>
+- **原 Commons 标题：** Lipoma -- high mag
+- **署名：** Nephron, "Lipoma -- high mag", CC BY-SA 3.0, via Wikimedia Commons; resized and recompressed for this demo.
+- **本地主图：** `1400×933` px，253,694 bytes（JPEG）
+- **本地缩略图：** [`thumbs/micro_lipoma_he.jpg`](thumbs/micro_lipoma_he.jpg)，`480×320` px，35,724 bytes（JPEG）
+- **标签备注：** 来源明确描述为脂肪瘤（成熟脂肪组织）的 H&E 显微图。
+
+### 11. 乳腺髓样癌_大体标本 — `gross_invasive_breast_carcinoma.jpg`
+
+- **类型：** 大体标本（`gross`）
+- **作者：** Ed Uthman, MD
+- **许可：** [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
+- **来源页：** <https://commons.wikimedia.org/wiki/File:Medullary_Carcinoma_of_the_Breast,_Mastectomy.jpg>
+- **原图 URL：** <https://upload.wikimedia.org/wikipedia/commons/c/c6/Medullary_Carcinoma_of_the_Breast%2C_Mastectomy.jpg>
+- **原 Commons 标题：** Medullary Carcinoma of the Breast, Mastectomy
+- **署名：** Ed Uthman, MD, "Medullary Carcinoma of the Breast, Mastectomy", CC BY-SA 2.0, via Wikimedia Commons; resized and recompressed for this demo.
+- **本地主图：** `1400×937` px，144,266 bytes（JPEG）
+- **本地缩略图：** [`thumbs/gross_invasive_breast_carcinoma.jpg`](thumbs/gross_invasive_breast_carcinoma.jpg)，`480×321` px，22,855 bytes（JPEG）
+- **标签备注：** 来源诊断为乳腺髓样癌（属于浸润性乳腺癌的特殊亚型）的乳房切除标本；图注记载为局部晚期 7 cm 肿瘤，切面可见边界较清的白色肿块与周围脂肪。本条按来源准确命名为乳腺髓样癌。

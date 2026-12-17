@@ -1,0 +1,391 @@
+{
+ "format": "pathonova-browser-heads",
+ "formatVersion": 1,
+ "engineVersion": "2.2.0-web",
+ "created": "2026-12-17",
+ "description": "PathoNova 2.2 本地研究版切片识别（micro / router）的浏览器端权重与头文件。模型只做相似度排序，不是临床诊断。",
+ "binary": {
+  "file": "heads.bin",
+  "bytes": 11724084,
+  "sha256": "6ba74c5ebbedc92d6a75de90840d3616ccf6d6f709ae51989b20d589cf7ff95a"
+ },
+ "encoders": [
+  {
+   "name": "lunit",
+   "file": "lunit.int8.onnx",
+   "bytes": 23446409,
+   "sha256": "2727e32d376b2c2d64e432bfe44081b8a5ad40feea65a5331c8698f48ce95e1d",
+   "quantization": "onnxruntime dynamic quantization: MatMul weights INT8 per-channel, activations dynamically quantized (QInt8), other ops FP32; opset 16",
+   "original": {
+    "file": "models/study/lunit.onnx",
+    "bytes": 86814800,
+    "sha256": "11b8f0bb6644ffff1e07fa839968436d97fb3429a26eeb97c919bd7a2d89ec03"
+   }
+  },
+  {
+   "name": "dinov2",
+   "file": "dinov2.int8.onnx",
+   "bytes": 23476320,
+   "sha256": "5e428fd48cca3ebbe797c2162911623a533784e74a7580e12bb01d8d8c108d58",
+   "quantization": "onnxruntime dynamic quantization: MatMul weights INT8 per-channel, activations dynamically quantized (QInt8), other ops FP32; opset 16",
+   "original": {
+    "file": "models/study/dinov2.onnx",
+    "bytes": 86777822,
+    "sha256": "d6abaa0d283e858c11231555436b12a6c6fe304216222eb4a095c67df54f24e8"
+   }
+  }
+ ],
+ "input": {
+  "size": 224,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "layout": "NCHW"
+ },
+ "views": {
+  "count": 6,
+  "order": [
+   "global",
+   "global_flip",
+   "patch_y0_x0",
+   "patch_y0_x40",
+   "patch_y40_x0",
+   "patch_y40_x40"
+  ],
+  "patches": [
+   {
+    "x": 0,
+    "y": 0
+   },
+   {
+    "x": 0.4,
+    "y": 0
+   },
+   {
+    "x": 0,
+    "y": 0.4
+   },
+   {
+    "x": 0.4,
+    "y": 0.4
+   }
+  ],
+  "window": 0.6,
+  "offsets": [
+   0.0,
+   0.4
+  ],
+  "maxSide": 2400,
+  "globalResample": "bicubic_224",
+  "note": "与原版 study_vision.views 一致：全图/水平翻转 + 4 个 60% 局部窗（y 外层 x 内层，故顺序为 (0,0),(0.4,0),(0,0.4),(0.4,0.4)）；长边>2400 先缩到 2400。"
+ },
+ "pool": {
+  "chunks": [
+   2,
+   2,
+   768
+  ],
+  "globalViews": [
+   0,
+   1
+  ],
+  "localViews": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "description": "每个编码器输出: norm(前2视图均值) ⊕ norm(后4视图均值) = 1536 维; lunit ⊕ dinov2 = 3072 维。"
+ },
+ "ranking": {
+  "id": "study_engine.ranking/combine",
+  "mix": "per head (micro/router)",
+  "memoryDtype": "float16 (npz float32 -> float16)",
+  "coefDtype": "float16 transposed",
+  "anchorsDtype": "float16",
+  "centerGainDtype": "float32"
+ },
+ "heads": {
+  "micro": {
+   "ids": [
+    "acute_proliferative_glomerulonephritis",
+    "acute_suppurative_appendicitis",
+    "aortic_atherosclerosis",
+    "bacillary_dysentery",
+    "chronic_gastric_ulcer",
+    "chronic_lung_congestion",
+    "colorectal_adenocarcinoma",
+    "coronary_atherosclerosis",
+    "diphtheria",
+    "esophageal_squamous_cell_carcinoma",
+    "gastric_adenocarcinoma",
+    "gastric_mucinous_carcinoma",
+    "gastric_signet_ring_carcinoma",
+    "granulation_tissue",
+    "hemorrhagic_pulmonary_infarct",
+    "hepatocellular_carcinoma",
+    "hypertensive_nephrosclerosis",
+    "invasive_breast_carcinoma",
+    "liver_abscess",
+    "liver_steatosis",
+    "lobar_pneumonia",
+    "lobular_pneumonia",
+    "lymph_node_metastatic_carcinoma",
+    "malignant_cell_atypia",
+    "miliary_pulmonary_tuberculosis",
+    "myocardial_abscess",
+    "myocardial_infarction",
+    "normal",
+    "papillary_thyroid_carcinoma",
+    "portal_cirrhosis",
+    "rapidly_progressive_glomerulonephritis",
+    "renal_anemic_infarct",
+    "skin_scc",
+    "splenic_anemic_infarct"
+   ],
+   "names": [
+    "急性弥漫性增生性肾小球肾炎",
+    "急性化脓性阑尾炎",
+    "主动脉粥样硬化（粥样斑块）",
+    "细菌性痢疾（急性期）",
+    "慢性胃溃疡",
+    "慢性肺淤血",
+    "结直肠腺癌",
+    "冠状动脉粥样硬化",
+    "气管白喉（假膜性炎）",
+    "食管鳞状细胞癌",
+    "胃腺癌",
+    "胃黏液腺癌（胶样癌）",
+    "胃印戒细胞癌",
+    "肉芽组织",
+    "肺出血性梗死",
+    "肝细胞癌",
+    "高血压肾（良性小动脉性肾硬化）",
+    "乳腺浸润性癌（非特殊型）",
+    "肝脓肿",
+    "肝脂肪变",
+    "大叶性肺炎（灰色肝样变期）",
+    "小叶性肺炎",
+    "淋巴结转移性癌",
+    "恶性肿瘤细胞异型性",
+    "急性粟粒性肺结核",
+    "心肌脓肿",
+    "心肌梗死",
+    "正常组织形态（对照）",
+    "甲状腺乳头状癌",
+    "门脉性肝硬化",
+    "急进性肾小球肾炎",
+    "肾贫血性梗死",
+    "皮肤鳞状细胞癌",
+    "脾贫血性梗死（凝固性坏死）"
+   ],
+   "groups": [
+    5,
+    6,
+    8,
+    5,
+    6,
+    7,
+    21,
+    3,
+    1,
+    31,
+    35,
+    3,
+    3,
+    6,
+    1,
+    38,
+    7,
+    31,
+    4,
+    7,
+    10,
+    7,
+    9,
+    7,
+    4,
+    5,
+    1,
+    16,
+    35,
+    5,
+    8,
+    5,
+    2,
+    1
+   ],
+   "mix": [
+    0.18,
+    0.6
+   ],
+   "arrays": {
+    "center": {
+     "offset": 0,
+     "shape": [
+      2,
+      2,
+      768
+     ],
+     "dtype": "float32",
+     "bytes": 12288
+    },
+    "gain": {
+     "offset": 12288,
+     "shape": [
+      2,
+      2
+     ],
+     "dtype": "float32",
+     "bytes": 16
+    },
+    "labels": {
+     "offset": 12304,
+     "shape": [
+      851
+     ],
+     "dtype": "int32",
+     "bytes": 3404
+    },
+    "memory": {
+     "offset": 15708,
+     "shape": [
+      851,
+      3072
+     ],
+     "dtype": "float16",
+     "bytes": 5228544
+    },
+    "coefT": {
+     "offset": 5244252,
+     "shape": [
+      34,
+      3072
+     ],
+     "dtype": "float16",
+     "bytes": 208896
+    },
+    "anchors": {
+     "offset": 5453148,
+     "shape": [
+      34,
+      512
+     ],
+     "dtype": "float16",
+     "bytes": 34816
+    }
+   }
+  },
+  "router": {
+   "ids": [
+    "gross",
+    "micro"
+   ],
+   "names": [
+    "gross",
+    "micro"
+   ],
+   "groups": [
+    119,
+    218
+   ],
+   "mix": [
+    0.18,
+    0.6
+   ],
+   "arrays": {
+    "center": {
+     "offset": 5487964,
+     "shape": [
+      2,
+      2,
+      768
+     ],
+     "dtype": "float32",
+     "bytes": 12288
+    },
+    "gain": {
+     "offset": 5500252,
+     "shape": [
+      2,
+      2
+     ],
+     "dtype": "float32",
+     "bytes": 16
+    },
+    "labels": {
+     "offset": 5500268,
+     "shape": [
+      1010
+     ],
+     "dtype": "int32",
+     "bytes": 4040
+    },
+    "memory": {
+     "offset": 5504308,
+     "shape": [
+      1010,
+      3072
+     ],
+     "dtype": "float16",
+     "bytes": 6205440
+    },
+    "coefT": {
+     "offset": 11709748,
+     "shape": [
+      2,
+      3072
+     ],
+     "dtype": "float16",
+     "bytes": 12288
+    },
+    "anchors": {
+     "offset": 11722036,
+     "shape": [
+      2,
+      512
+     ],
+     "dtype": "float16",
+     "bytes": 2048
+    }
+   }
+  }
+ },
+ "supportedModes": [
+  "micro",
+  "overview",
+  "auto"
+ ],
+ "gross": {
+  "supported": false,
+  "reason": "gross head 依赖 DINOv2-base(343MB) 与 DINOv2-large(1.21GB) 双编码器及 12 组视角均值；量化后仍远超单文件 95MB / 体积预算，未纳入浏览器版。"
+ },
+ "licenses": {
+  "lunit": {
+   "file": "licenses/lunit_LICENSE.txt",
+   "license": "Lunit, Inc. Public License for Benchmarking Self-supervised Learning on Diverse Pathology Datasets (non-commercial)",
+   "source": "https://huggingface.co/1aurent/vit_small_patch16_224.lunit_dino",
+   "revision": "5932f87eea1ef29723e62bf279cc4345f3a81622"
+  },
+  "dinov2": {
+   "file": "licenses/dinov2_LICENSE.txt",
+   "license": "Apache-2.0",
+   "source": "https://huggingface.co/facebook/dinov2-small",
+   "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056"
+  },
+  "onnxruntime-web": {
+   "file": "licenses/onnxruntime-web_LICENSE.txt",
+   "license": "MIT",
+   "source": "https://github.com/microsoft/onnxruntime",
+   "version": "1.31.1"
+  }
+ },
+ "notice": "NOTICE.md"
+}

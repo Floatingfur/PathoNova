@@ -3,10 +3,10 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.mjs',
-  timeout: 45_000,
-  expect: { timeout: 10_000 },
+  timeout: 240_000,
+  expect: { timeout: 15_000 },
   fullyParallel: true,
-  workers: 3,
+  workers: Number(process.env.PW_WORKERS) || 2,
   retries: 0,
   reporter: [['list']],
   use: {

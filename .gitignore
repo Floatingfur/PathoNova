@@ -100,3 +100,8 @@ web/public/demo/_work/
 !/docs/web-demo-*.png
 !/docs/web-demo-*.jpg
 !/docs/PathoNova-2.2-web-demo-retro.md
+
+# Browser-ready slice recognition weights are intentionally shipped for the
+# non-commercial web demo; no other .onnx files are allowed under web/.
+!/web/public/models/lunit.int8.onnx
+!/web/public/models/dinov2.int8.onnx

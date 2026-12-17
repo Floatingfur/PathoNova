@@ -5,42 +5,53 @@ import { dirname, join } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const PROJECT = join(HERE, '..');
+export const PUBLIC = join(PROJECT, 'public');
 export const FIXTURES = join(HERE, 'fixtures');
-export const MANIFEST = JSON.parse(readFileSync(join(PROJECT, 'public', 'demo', 'credits.json'), 'utf8'));
-export const GROSS_DEMOS = MANIFEST.filter((entry) => entry.kind === 'gross');
-export const MICRO_DEMOS = MANIFEST.filter((entry) => entry.kind === 'micro');
-export const DISPLAY = (entry) => entry.displayName || entry.file;
+export const ATLAS = JSON.parse(readFileSync(join(PUBLIC, 'demo', 'atlas.json'), 'utf8'));
+export const BOOK = JSON.parse(readFileSync(join(PUBLIC, 'demo', 'book.json'), 'utf8'));
+export const CREDITS = JSON.parse(readFileSync(join(PUBLIC, 'demo', 'credits.json'), 'utf8'));
+export const GROSS_ROWS = ATLAS.filter((row) => row.kind === 'gross');
+export const MICRO_ROWS = ATLAS.filter((row) => row.kind === 'micro');
+export const STAR_ROUTES = ['#/gross', '#/micro', '#/recognize', '#/batch', '#/report', '#/quiz/gross', '#/quiz/micro'];
+export const STAR_PAGES = ['gross', 'micro', 'recognize', 'batch', 'report', 'gross', 'micro'];
 
 export const fixture = (name) => join(FIXTURES, name);
+export const demoPath = (row) => join(PUBLIC, 'demo', row.file);
+
+export function pairedLesion() {
+  const grossIds = new Set(GROSS_ROWS.map((r) => r.id));
+  return MICRO_ROWS.find((r) => grossIds.has(r.id)) || null;
+}
+
+export function unpairedLesion(kind) {
+  const other = kind === 'gross' ? 'micro' : 'gross';
+  const otherIds = new Set(ATLAS.filter((r) => r.kind === other).map((r) => r.id));
+  return ATLAS.find((r) => r.kind === kind && !otherIds.has(r.id)) || null;
+}
 
 export async function openApp(page, hash = '#/') {
   await page.goto(`/${hash}`);
   await page.waitForSelector('#app[data-ready="true"]');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('#app')).toHaveAttribute('data-page', hash.startsWith('#/quiz') ? hash.split('/')[2] : (hash === '#/' || hash === '' ? 'home' : hash.replace('#/', '')));
-  await page.waitForFunction(() => {
-    const root = document.querySelector('#sky');
-    return Boolean(root && root.width > 0);
-  });
+  const parsed = String(hash).replace(/^#\/?/, '');
+  let expected = 'home';
+  if (parsed.startsWith('quiz/')) expected = parsed.split('/')[1];
+  else if (parsed && parsed !== 'home') expected = parsed;
+  await expect(page.locator('#app')).toHaveAttribute('data-page', expected);
+  await expect(page.locator('#sky')).toBeVisible();
 }
 
 export async function pauseMotion(page) {
-  const app = page.locator('#app');
-  if ((await app.getAttribute('data-motion')) === 'on') {
+  if ((await page.locator('#app').getAttribute('data-motion')) === 'on') {
     await page.locator('#motion-toggle').click();
-    await expect(app).toHaveAttribute('data-motion', 'off');
+    await expect(page.locator('#app')).toHaveAttribute('data-motion', 'off');
   }
-}
-
-export async function waitViewer(page, selector) {
-  const viewer = page.locator(selector);
-  await expect(viewer).toHaveAttribute('data-state', 'image');
-  return viewer;
 }
 
 export async function goStar(page, index) {
   await pauseMotion(page);
   await page.locator(`.star-node[data-star="${index}"]`).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-page', STAR_PAGES[index]);
 }
 
 export async function goTab(page, tab) {
@@ -49,42 +60,22 @@ export async function goTab(page, tab) {
   await expect(page.locator(`.nav-tab[data-tab="${tab}"]`)).toHaveClass(/is-active/);
 }
 
-export function album(page, kind) {
+export async function waitViewer(page, selector) {
+  const viewer = page.locator(selector);
+  await expect(viewer).toHaveAttribute('data-state', 'image');
+  return viewer;
+}
+
+export function atlas(page, kind) {
   return page.locator(`#page-${kind}`);
 }
 
-export async function activeRowId(page, kind) {
-  return page.locator(`#page-${kind} .file-row.is-active`).getAttribute('data-id');
-}
-
-export function viewerTransform(viewerLocator) {
+export function transformOf(viewerLocator) {
   return viewerLocator.locator('.viewer-img').evaluate((img) => img.style.transform);
 }
 
-export async function readZoom(viewerLocator) {
-  return viewerLocator.locator('[data-viewer-zoom]').textContent();
-}
-
-/** Dispatch a synthetic local-file drop without touching the network. */
-export async function dropLocalFiles(page, selector, files) {
-  const payload = [];
-  for (const file of files) {
-    const bytes = readFileSync(file.path);
-    payload.push({ name: file.name, type: file.type || 'application/octet-stream', base64: bytes.toString('base64') });
-  }
-  const dataTransfer = await page.evaluateHandle((items) => {
-    const dt = new DataTransfer();
-    for (const item of items) {
-      const raw = atob(item.base64);
-      const bytes = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
-      dt.items.add(new File([bytes], item.name, { type: item.type, lastModified: Date.now() }));
-    }
-    return dt;
-  }, payload);
-  const target = page.locator(selector);
-  await target.dispatchEvent('dragenter', { dataTransfer });
-  await target.dispatchEvent('dragover', { dataTransfer });
-  await target.dispatchEvent('drop', { dataTransfer });
-  await dataTransfer.dispose();
+export async function waitAtlasTitle(page, kind, timeout = 10000) {
+  const locator = page.locator(`#page-${kind} [data-title]`);
+  await expect(locator).not.toHaveText('', { timeout });
+  return locator;
 }

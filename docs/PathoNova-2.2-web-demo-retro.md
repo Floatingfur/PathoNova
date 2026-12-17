@@ -1,77 +1,84 @@
-# 项目完成总结：PathoNova 2.2 网页演示
+# 项目完成总结：PathoNova 2.2 研究版网页演示（重做）
 
-## 目标
+## 目标与用户反馈
 
-为 PathoNova 2.2 系列做一套免下载、点开链接即可体验全部公开功能的网页演示，用于在 GitHub 上展示。必须满足“本地数据不可上传”：用户选择的本地图片只在本机处理；本地课程图谱、私有模型、训练资料与课程图片不得进入网页或上传到托管。
+初版网页演示误按「公开免费版」实现（七入口为相册、单图、双图、指南），把原版功能和界面改掉了，且没有识别功能。用户反馈要求：**按原有功能、界面、排版、音乐还原，功能和原版一致，并要能识别切片**；同时保留最初「本地数据不可上传」的约束。
+
+本轮据此重做为**本地研究版 2.2** 的网页演示：五导航、研究版七入口、原版布局/配色/音效与研究版交互全部回归，并加入**真实可用的浏览器本机切片识别**。
 
 ## 结果
 
-- **在线地址已上线：** <https://floatingfur.github.io/PathoNova/>（GitHub Pages，`gh-pages` 分支，HTTPS 强制开启，状态 `built`）。
-- **GitHub 入口已回写：** 根 `README.md` 顶部增加「在线体验网页演示」与首屏预览；仓库 Homepage 已设为上述地址，仓库描述补充「另提供免下载网页演示」。
-- **范围与公开免费版一致：** 2.2 公开发布免费版（当前桌面为 2.2.1）的七个入口全部实现：
-  1. 星图首页：Canvas 2D 程序化星空、七个旋涡星系、视差、悬停环、星尘汇聚与页面展开、31 条医学年表、暂停动画与 11 段原版界面音效。
-  2. 大体标本相册。
-  3. 病理切片相册（与大体状态完全独立）。
-  4. 单图浏览。
-  5. 双图对照（两栏独立）。
-  6. 使用指南（操作、快捷键、隐私边界、范围说明、公开署名抽屉）。
-  7. 大体自测 + 切片自测（文件名遮罩状态机与随机抽题）。
-- **全部功能细节：** 选择图片、选择文件夹（递归子目录）、拖入文件/文件夹、去重、文件名筛选、无结果提示、随机自测、遮住/显示文件名、切图自动重新隐藏、上一张/下一张、键盘翻图、清空列表不删除原图、示例图重载、单图/双图鼠标滚轮与触摸双指缩放、拖动平移、双击/按钮/键盘复位、JPEG/PNG/BMP/WebP/TIFF（TIFF 首页本地解码）、损坏图片错误态、响应式手机卡片与纵向布局。
+- **在线地址：** <https://floatingfur.github.io/PathoNova/>（`gh-pages` 分支，HTTPS，GitHub Pages `built`）。
+- **界面与排版：** 对照 `work/study-reference/REPORT.md` 的 16 张 1340×832 真机截图还原：
+  - 星图：七旋涡、原版坐标与配色；中央为「图像识别 · 照片与数字全片」；「批量识别 · 文件夹与多图」「数据与评测 · 来源与结果」；两类自测副标「随机抽题」；「开始复习 · 大体标本」/「继续复习 · 类型 / 病名」、已浏览计数、医学年表与原版 11 段音效。
+  - 研究版顶部五项「大体标本 / 病理切片 / 图像识别 / 批量识别 / 数据与评测」，不再有免费版的单图/双图/指南。
+  - 图谱页：292px 左侧目录白卡（搜索、章节、资料筛选、病名列表、清空筛选）；右侧章节行、随机自测、遮住答案、病名/位置/上下张、深色查看器、配对按钮与提示、编号诊断依据+教材页码/章节、来源状态行、复位、91×66 缩略图带。
+  - 盲测：隐藏左目录、缩略图带与配对按钮；标题「请判断病变并默写依据」；副标「大体标本 / 病理切片 · 看图自测」；右栏仅「先看图，默写依据」+ 回忆提示；查看器扩展；查看答案恢复完整正常态。
+  - 图像识别：原版工具条（模式/部位/选择图片/粘贴图片/重新识别/导出报告）、空态占位、匹配横幅、图片查看器+复位、右栏 5 个候选+琥珀色警告+要点卡+查询图谱按钮；结果与本地原图匹配独立。
+  - 批量识别：原版工具条、状态行、带序号列的宽表格；自动逐张识别、可停止、双击查看详情、CSV（BOM、防公式注入）。
+  - 数据与评测：由原研究版 `report.json` 渲染的完整报告（10 行留出结果表、大体版本对照、图文模型、来源、边界说明）。
+- **切片识别（真实本机运行，不是占位或假候选）：**
+  - 原版切片链完整移植：6 视图（全图/翻转/4 个局部窗）→ Lunit ViT-Small + DINOv2-Small → `pool` 3072 维 → `combine` → `micro` 34 类排序（线性+语义锚点+近邻）；`router` 自动分型；`overview` 原版组织裁剪加权。
+  - 随站点发布的量化权重：`lunit.int8.onnx` 23,446,409 B、`dinov2.int8.onnx` 23,476,320 B（动态 per-channel INT8）、`heads.bin` 11,724,084 B（float16/float32 小端）、ORT WASM-only 14.9 MB、`engine.js`；全部同源静态加载，无 CDN。
+  - 性能：Edge 单线程 WASM、无 COOP/COEP，模型首次本地加载约 1.2–1.7 s（58.6 MB），识别约 3.5–4.3 s/张；模型只下载一次。
+  - 精度：对齐重采样后，6 张本地 test micro 的 Top-1 与原版 FP32 基线 **6/6 一致**（`public_demo_python_baseline` 与浏览器验证）；4 张公开示例 micro **4/4 一致**（乳腺浸润性癌→乳腺浸润性癌 0.858 vs 0.864；胆汁淤积图→肝细胞癌 0.917 vs 0.921；正常回肠→正常对照 0.933 vs 0.885；肾小体→结直肠腺癌 0.810 vs 0.815）。首选分偏移约 0.002–0.05，排序分不是概率。
+  - 本地原图匹配：用 11 张演示图谱的 32×32 像素指纹，在浏览器内匹配；与模型候选完全独立，可跳到对应图谱原图。
 - **本地数据边界：**
-  - 未使用、读取、复制或上传 `models/study`、本地课程图谱、ONNX 权重、训练数据、课程 PDF 或任何本地图片清单；`gh-pages` 只有公开静态站点 45 个文件。
-  - 8 张内置示例图全部来自 Wikimedia Commons 公开许可素材（4 张大体、4 张镜下，合计约 1.94 MB，主图宽 1280–1600 px、单张 < 700 KB）；逐张署名、许可链接、来源与改动说明在 `web/public/demo/CREDITS.md` 和 `credits.json`。
-  - 页面没有后端、账号、统计脚本、第三方字体、CDN 或外部资源请求。CSP 设为 `default-src 'self'`、`connect-src 'self'`、`form-action 'none'`、`object-src 'none'`。
-  - 本地图片通过 `File` + `URL.createObjectURL` / `File.arrayBuffer()` 在标签页内存解码；不写入 `localStorage`、`sessionStorage`、IndexedDB 或 Cache Storage，刷新/关闭即清空。
-  - 唯一持久化数据：`localStorage['pathonova-demo:sound']`（`1`/`0`），与桌面版“只记音效开关”一致。
-- **未包含（按公开免费版边界）：** AI 识别、批量识别、数据与评测、课程图谱和模型权重。公开免费版本身不含这些；演示不生成诊断、不模拟识别结果，指南和 README 均明确说明。没有把研究版能力伪装成免费版功能。
+  - **未上传 967 张本地课程图谱/私有索引/训练原图**；演示图谱为 11 张 Wikimedia Commons 公开许可图片（8 个病变：5 大体 + 6 切片；含心肌梗死与脂肪瘤两组大体↔切片配对）。
+  - 39 张诊断依据卡：34 个模型镜下类别 + 演示图谱额外 5 类（短教学要点；教材页码仅用于相关原版卡片）。
+  - 用户选择/拖入/粘贴的图片只在浏览器内解码、推理、显示；不写 localStorage/sessionStorage/IndexedDB/Cache Storage；刷新即清空。
+  - 仅持久化非图片数据：音效开关 `pathonova-demo:sound`、已浏览演示图谱编号 `pathonova-study:history`（整数数组）。
+  - CSP：`connect-src 'self'`、`script-src 'self' 'wasm-unsafe-eval'`、`worker-src 'self' blob:`、`form-action 'none'`、`object-src 'none'`；无统计/广告/外部字体/CDN。
+- **未纳入（如实提示，不伪造）：**
+  - 大体识别：原版依赖 DINOv2-base 343MB + DINOv2-large 1.21GB 与 12 组视角；网页保留模式/部位控件，但返回「未加载大体识别模型」的明确提示，不生成假候选。
+  - 数字全片 SVS/NDPI 等：依赖 OpenSlide，网页不直接读取，需先导出普通图片/全景图。
+  - 本网页的演示图谱为公开示例子集，不是原版 122 类 / 967 张本地课程图谱。
 
 ## 验证
 
-- **端到端测试：** `web/npm test`（Playwright 1.66 + 本机 Microsoft Edge，headless），**27 passed / 0 failed，37.3s**。覆盖：
-  - 星图七入口、转场、暂停、音效偏好、深链与键盘快捷键；
-  - 双相册导入、去重、筛选、自测状态机、匿名列表与答案不泄漏、文件夹递归；
-  - JPEG/PNG/BMP/WebP/TIFF 单图解码、多页 TIFF 只取 400×300 首页、损坏图片错误态；
-  - 单图/双图的缩放、平移、复位、独立清空、双文件填充、拖拽；
-  - 390×844 手机、768×900 平板、1280×800/1440×900 桌面：不重叠、不横向溢出、主要控件可见；
-  - 隐私：所有请求仅同源 GET，导入/缩放/自测/TIFF 后无额外外联（Chromium 仅把内存中的 `blob:` 报告为请求）；CSP 实际阻断发往 `https://example.com` 的 POST；浏览器存储为零（仅音效偏好）；刷新后本地图片全部消失、示例库恢复；
-  - 静态审计：`web/public` 无外联脚本/样式/字体、无统计代码、无 `.onnx/.npz/...` 模型或私有路径。
-- **公网实测：** Playwright 打开 <https://floatingfur.github.io/PathoNova/>，等待全部 5 个查看器加载为示例图，无 console error / warning / 失败请求；动画转场、相册元信息、自测揭题、本地上传 PNG、135% 缩放、指南署名均正常。共 37 个请求，全部 GET、同源，外部请求 0；本地上传后无携带文件内容的网络请求，`localStorage` 为空。
-- **部署一致性：** 本地 `web/public` 与远端 `origin/gh-pages` 的 45 个文件逐一一致；网页实现与部署说明已推送至 `main`（代码提交最高为 `4f17902`，收尾文档随后单独提交）。
-- **截图：** 1440×900 的首页、自测相册、双图对照、指南，以及 780×1918（DPR 2）手机首页均已人工查看并存入 `docs/web-demo-*.png`；`og-cover.jpg` 由最终首页截图生成。
+- **E2E（真实 Edge）：** `cd web; npm test` → **21 passed / 0 failed，约 1.0 分钟**：
+  - `shell.spec.mjs` 5 条：研究版七入口、动态计数、原版文案、暂停/音效、11 段 WAV、星尘转场、返回星图/继续复习、五导航/七路由、快捷键、无效 hash；
+  - `atlas.spec.mjs` 8 条：目录默认/证据卡、别名/章节/资料筛选、无结果、盲测整套隐藏与恢复、多图翻页、跨图谱配对往返+状态保留、未配对的禁用提示、查看器缩放/平移/双击/复位、已浏览与继续复习（刷新持久化）；
+  - `recognition.spec.mjs` 3 条：真实微模型识别、候选与依据切换、本地原图匹配跳转、导出 HTML、重新识别、gross 诚实提示、损坏图错误；`Ctrl+V` 粘贴；批量 2 张 micro、序号/字段、CSV、双击详情、清空；
+  - `privacy.spec.mjs` 2 条：真实识别期间仅同源 GET 静态模型、无外部请求/非 GET、无 POST 数据、无浏览器存储、CSP 外部 fetch 被阻断、刷新后不保留；静态审计无课程图谱、统计脚本、私有路径、未授权存储写入；
+  - `responsive.spec.mjs` 3 条：1340×832、768×900、390×844 不横向溢出、主控件/页脚可见、手机卡片不重叠、图谱/识别/批量/报告可读。
+- **界面对照：** 原版研究版 16 张 1340×832 真机截图与本版 8 张文档截图（`docs/web-demo-*.png`）人工逐页核对；星图、图谱、盲测、识别空态/结果、批量表与评测页布局一致；仅演示数据量与原版不同。
+- **参考取证：** `work/study-reference/` 由独立子代理用真实研究版窗口（`Window(persist=False, free=False)`）抓取，含原生 2×、可见文字与运行几何；未进入公开仓库。
+- **发布：** `gh-pages` 仅包含 `web/public/` 的静态文件；本地/远端逐一比对一致。根 README 顶部与仓库 Homepage 已指向研究版网页演示。
 
 ## 交付物
 
 | 路径 | 内容 |
 | --- | --- |
-| <https://floatingfur.github.io/PathoNova/> | 线上演示（`gh-pages` 分支，45 个静态文件，约 5.46 MB） |
-| [`web/public/`](../web/public/) | 可独立部署的完整站点（HTML/CSS/JS/本地音效/UTIF/示例图/署名） |
-| [`web/README.md`](../web/README.md) | 范围、功能对照、隐私模型、快捷键、开发/测试/发布说明与预览图 |
-| [`web/tests/`](../web/tests/) | 27 条 Playwright E2E 测试与合成测试色卡（`SYNTHETIC TEST IMAGE / NOT MEDICAL`） |
-| [`web/scripts/deploy-pages.ps1`](../web/scripts/deploy-pages.ps1) | 只发布 `web/public/` 到 `gh-pages` 的脚本（含 `-Direct` 代理绕过与安全拦截） |
-| [`web/scripts/capture-docs.mjs`](../web/scripts/capture-docs.mjs) | 可复现地重拍文档截图 |
-| [`README.md`](../README.md) | 根入口增加网页演示链接、说明与首屏图 |
-| [`docs/web-demo-home.png`](web-demo-home.png) 等 5 张 | 桌面/手机预览截图 |
-| [`web/public/demo/CREDITS.md`](../web/public/demo/CREDITS.md) | 8 张公开许可示例图的逐项署名、许可链接、原图与改动说明 |
+| <https://floatingfur.github.io/PathoNova/> | 在线研究版网页演示（`gh-pages`） |
+| [`web/public/`](../web/public/) | 站点根目录：HTML/CSS/JS、音效、11 张示例图与演示数据、量化切片模型、ORT WASM、UTIF |
+| [`web/public/assets/js/engine.js`](../web/public/assets/js/engine.js) | 浏览器本机切片识别引擎（原版 micro/router/overview 推理链） |
+| [`web/public/models/NOTICE.md`](../web/public/models/NOTICE.md) | 模型来源、量化/float16 改动、许可全文索引、未纳入的 gross 说明 |
+| [`web/README.md`](../web/README.md) | 功能对照、数据与功能边界、隐私模型、验证、开发/发布说明与预览 |
+| [`web/tests/`](../web/tests/) | 21 条 Playwright E2E 与合成测试夹具 |
+| [`web/scripts/`](../web/scripts/) | `serve`、`build-demo-data.py`、`make-fixtures.py`、`capture-docs.mjs`、`deploy-pages.ps1`（含 `-Direct`） |
+| [`docs/web-demo-home.png`](web-demo-home.png) 等 8 张 | 新界面文档截图（首页、图谱、盲测、识别空态/结果、批量、评测、手机） |
 | [`docs/PathoNova-2.2-web-demo-retro.md`](PathoNova-2.2-web-demo-retro.md) | 本总结 |
-
-主要提交：`2e57505 Add PathoNova 2.2 full-feature web demo`、`196ac21 Make Pages deploy script robust on Windows PowerShell`、`4f17902 Document Windows command for Pages deployment`；部署分支首提交 `cb735ea Deploy PathoNova 2.2 web demo`。
+| `work/study-reference/`、`work/model-scout/` | 本机参考截图/报告与模型验证记录（`.gitignore` 忽略，不上传） |
 
 ## 遗留与风险
 
-- **未包含研究版 AI/图谱功能（有意不做）：** 受“本地数据不可上传”与公开免费版边界约束；如果以后要做识别演示，需先决定采用可公开再分发的模型/数据，并单独评审医疗误导与许可风险。
-- **示例图仅为演示：** 8 张公开许可图片不具备本机课程图谱的覆盖度；自测答案为 `credits.json` 的 `displayName`，与真实病例/诊断无关，不能用于临床。
-- **TIFF 支持边界：** UTIF.js 覆盖常见基线 TIFF（测试的 LZW 单页/多页均通过），极端压缩或超大图会落到「图片无法读取」错误态，不上传也不回退远端。数字全切片（SVS 等）仍需先在桌面/其他工具导出普通图片。
-- **浏览器/设备边界：** 文件夹拖拽递归依赖 `webkitGetAsEntry`（现代 Chromium/Edge/Firefox/Safari 桌面版可用；测试实际覆盖 Chromium 文件/目录选择器与合成拖拽）；移动端触摸双指缩放代码已实现，但自动化只验证了手机布局、点击、缩放按钮与状态机，未在真实手机上做多指手势测试。
-- **部署网络注意点：** 本机 Git 全局配置了失效代理 `127.0.0.1:12450`，GitHub HTTPS 直连也不稳定；本次 `main` 最终经 SSH 443 推送，`gh-pages` 通过部署脚本 `-Direct` 推送。脚本默认行为未改，只是提供绕过开关；下次在本机部署可用 `-Direct`，若 HTTPS 仍失败可走 SSH。
-- **依赖更新：** 测试使用已安装的 Edge 稳定版；全新 Linux 环境需按 `web/README.md` 改用 Playwright Chromium。没有配置 CI 工作流（当前 GitHub OAuth token 无 `workflow` scope，也不必要），全部测试可本地一条命令复现。
+- **大体识别未纳入（有意）**：1.5 GB 双编码器不适合静态托管；界面保留且明确提示。若必须做到“对任意新大体照片识别”，需另选更小/可公开分发的模型或独立推理服务，并评估许可与体积。
+- **演示图谱仅 11 张公开许可示例**：无法还原原版 967 张课程图的浏览量；本地课程图片未上传。若用户希望公开原课程图谱，需要另行确认图片/课程资料授权，并重新评估 GitHub Pages 体积。
+- **模型量化与重采样**：Top-1 在验证样本上对齐（6/6 + 4/4），但 INT8 分数有轻微偏移、Top-5 中间顺序可能变化；只在 34 类范围内排序，不能排外或用于临床。
+- **WSI**：不支持 SVS/NDPI 等原生全片；overview 仅对普通栅格图有效。
+- **无 CI 工作流**：全部测试由本地 Playwright 执行；GitHub OAuth token 无 `workflow` scope，未添加 Actions。
+- **本机网络注意点**：Git/GitHub 直连偶有失败；本轮 `main` 用 SSH 443 推送，`gh-pages` 用部署脚本 `-Direct`（绕过失效 HTTPS 代理）推送。脚本默认路径未改。
+- **验证报告：** `work/model-scout/REPORT.md` 与 `work/study-reference/REPORT.md` 为开发工作目录证据；公开仓库以 `web/README.md`、`web/public/models/NOTICE.md`、`docs/` 与测试为准。
 
 ## 经验教训
 
-1. **先核对“公开版/本地研究版”的边界，再动手做“全功能”。** 公开仓库的 2.2.1 免费版本身不含 AI 与图谱；把浏览器演示忠实对齐到公开免费版，既满足“所有功能可体验”，又天然规避了上传私有图谱/模型的红线。
-2. **隐私不能只写成口号。** 将无后端、同源 CSP、不写存储、仅音效键、静态文件禁入清单与 E2E 网络监听结合；其中真实测试捕获并修复了两个隐蔽点：TIFF 在 `decodeImage` 之前没有 `width/height`（应读 `t256/t257`），以及图片查看器的 `pointerdown.preventDefault()` 误伤内部缩放工具条按钮。
-3. **视觉与交互要分离验收。** 先用合成色卡跑通布局和状态机，再用真实公开图片替换素材重拍截图；人工查看桌面与手机截图，能发现自动断言覆盖不到的密度、留白与层次问题。
-4. **地图/星图这类“气氛即产品”的页面值得投入 Canvas 2D 程序化绘制。** 不依赖任何图片纹理或 WebGL 扩展，既保持小体积和可移植性，又能保留原版的旋转星系、视差与星尘转场。
+1. **先确认“原版”指哪一版。** 本仓库同时存在公开免费版与本地研究版；上一轮把“2.2”误当成公开免费版导致功能、界面全偏。这次以用户反馈为准，按本地研究版重做，不再拿“公开版没有”当理由削减研究版已有功能。
+2. **“本地数据不上传”要分层处理。** 用户图片绝不出浏览器；公开许可示例图与推理必需权重（注明非商业许可）可作为静态资源；本地 967 张课程图片与私有数据不公开。用清晰的边界表与界面如实提示，比默默替换需求或编造假结果更可取。
+3. **AI 演示必须真跑。** 量化 + WASM 让原切片模型在普通浏览器 3.5–4.3 秒内真实出 Top-5；本地原图匹配、结合依据、批量导出与隐私检查形成闭环；对做不到的大体识别/WSI 明确提示。
+4. **先取证后还原。** 16 张研究版真机截图与运行几何让五导航、292px 侧栏、查看器/要点/缩略图比例、盲测整套隐藏等细节一次对齐；这比凭印象做“更好看的改版”更符合用户要的“和原版一致”。
+5. **浏览器推理的两个坑：** ① 本地静态服务必须给 `.wasm` 返回 `application/wasm`（否则 ORT 日志报错并回退/重复请求）；② CSP 要 `'wasm-unsafe-eval'` 与 `worker-src`。重采样对齐（PIL 风格）对量化模型 Top-1 也很关键。
 
 ## 路由反馈
 
-任务起始调用了 `skill-router`，未命中某个单一实现 skill（网页交付属通用实现），后续在其建议的收尾阶段加载并执行了 `project-retro`；`skill-router` 与 `project-retro` 均有效。并行使用了 2 个子代理完成“桌面原版截图取证”与“公开许可示例图搜集/署名”，主代理负责架构、代码、测试、发布与最终验收；建议 `skill-router` 未来可增加“公开静态站/在线 Demo”一类路由建议（通用实现 + 发布/隐私检查）。
+本轮起始使用 `skill-router`（上次任务已加载）；主任务属于通用前端+ML 工程实现，没有单一对应实现 skill；收尾使用 `project-retro`。通过 Agent Teams 并行三个子代理：`ui-ref`（研究版界面真机取证，16 张截图+报告）、`asset-scout`（补齐 11 张公开许可示例图与逐张署名）、`model-scout`（量化切片模型、浏览器推理引擎、精度/性能验证）；主代理负责架构、全部前端/测试/文档/发布与最终验收。`skill-router` 建议增加“浏览器本机 AI / 静态站点演示”路由项；`project-retro` 有效。

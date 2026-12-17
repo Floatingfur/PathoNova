@@ -2,11 +2,11 @@
 
 > 于微观之中，见万千星辰。
 
-[**在线体验网页演示**](https://floatingfur.github.io/PathoNova/) · [**下载 Windows 64 位免费版**](https://github.com/Floatingfur/PathoNova/releases/download/v2.2.1/PathoNova-v2.2.1-win-x64.zip) · [发布说明与校验文件](https://github.com/Floatingfur/PathoNova/releases/tag/v2.2.1) · [开发与构建](docs/DEVELOPMENT.md) · [GPLv3](LICENSE)
+[**在线体验研究版网页演示**](https://floatingfur.github.io/PathoNova/) · [**下载 Windows 64 位免费版**](https://github.com/Floatingfur/PathoNova/releases/download/v2.2.1/PathoNova-v2.2.1-win-x64.zip) · [发布说明与校验文件](https://github.com/Floatingfur/PathoNova/releases/tag/v2.2.1) · [开发与构建](docs/DEVELOPMENT.md) · [GPLv3](LICENSE)
 
-**不用下载，先试一试：** 打开 [PathoNova 2.2 网页演示](https://floatingfur.github.io/PathoNova/)，即可在浏览器中体验星图首页、大体标本 / 病理切片相册、文件名自测、单图浏览、双图对照和使用指南。网页版完整还原公开免费版的七个入口；你选择或拖入的图片只在浏览器本机打开，不上传、不落盘。内置示例图均为公开许可素材，技术边界与隐私设计见 [网页演示说明](web/README.md)。
+**不用下载，先试一试：** 打开 [PathoNova 2.2 研究版网页演示](https://floatingfur.github.io/PathoNova/)，按本地研究版还原星图七入口、大体 / 切片图谱与诊断依据、随机自测、图像识别、批量识别与数据评测。**切片识别在浏览器本机真实运行**（Lunit DINO + DINOv2 量化权重随站点加载），你选择、粘贴或拖入的图片只在本机解码与计算，不上传、不落盘。为遵守“本地数据不上传”，网页只内置公开许可示例图谱（11 张）与切片模型，不含 967 张本地课程图谱、约 1.5GB 大体识别双编码器及 SVS 读取；详细边界、验证与隐私设计见 [网页演示说明](web/README.md)。
 
-[![PathoNova 2.2 网页演示星图](docs/web-demo-home.png)](https://floatingfur.github.io/PathoNova/)
+[![PathoNova 2.2 研究版网页演示星图](docs/web-demo-home.png)](https://floatingfur.github.io/PathoNova/)
 
 把自己的大体标本照片和病理切片分开整理，放大观察，也可以把两张图片并排对照。准备自测时，把病名写在文件名中，抽题后先看图回忆，再显示答案。
 

@@ -1,32 +1,28 @@
 import { SoundBank } from './sound.js';
 import { SkyRenderer } from './sky.js';
-import { ImageViewer } from './viewer.js';
-import { Album } from './album.js';
+import { AtlasIndex } from './atlas.js';
+import { RecognizerPage } from './recognize.js';
+import { BatchPage } from './batch.js';
+import { ReportPage } from './report.js';
 import {
-  ACCEPT_LABEL,
-  collectDroppedFiles,
-  disposeItem,
-  fileListFromInput,
-  isSupportedName,
-  makeDemoItem,
-  makeLocalItem
+  disposeItem, loadImageElement, makeLocalItem, resolveDisplayUrl
 } from './files.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 const STAR_ROUTES = [
-  '#/gross', '#/micro', '#/single', '#/double', '#/guide', '#/quiz/gross', '#/quiz/micro'
+  '#/gross', '#/micro', '#/recognize', '#/batch', '#/report', '#/quiz/gross', '#/quiz/micro'
 ];
 const PAGE_META = {
-  home: { title: 'PathoNova · 星辰 · 病理读片室 — 2.2 网页演示', tab: null, light: false },
-  gross: { title: '大体标本', tab: 'gross', light: false },
-  micro: { title: '病理切片', tab: 'micro', light: false },
-  single: { title: '单图浏览', tab: 'single', light: true },
-  double: { title: '双图对照', tab: 'double', light: true },
-  guide: { title: '使用指南', tab: 'guide', light: false }
+  home: { title: 'PathoNova · 星辰 · 病理读片室 — 2.2 本地版', tab: null, light: false, hash: '#/' },
+  gross: { title: '大体标本', tab: 'gross', light: false, hash: '#/gross' },
+  micro: { title: '病理切片', tab: 'micro', light: false, hash: '#/micro' },
+  recognize: { title: '图像识别', tab: 'recognize', light: true, hash: '#/recognize' },
+  batch: { title: '批量识别', tab: 'batch', light: true, hash: '#/batch' },
+  report: { title: '数据与评测', tab: 'report', light: false, hash: '#/report' }
 };
-const VALID_PAGES = new Set(['gross', 'micro', 'single', 'double', 'guide']);
+const HISTORY_KEY = 'pathonova-study:history';
 const FALLBACK_FACTS = [{ year: '1543', label: '维萨里 · 《人体构造》' }];
 
 function parseRoute(hash) {
@@ -34,7 +30,9 @@ function parseRoute(hash) {
   if (raw.startsWith('#')) raw = raw.slice(1);
   raw = raw.replace(/^\/+|\/+$/g, '');
   if (!raw || raw === 'home') return { name: 'home', page: 'home', raw: '#/' };
-  if (VALID_PAGES.has(raw)) return { name: raw, page: raw, raw: `#/${raw}` };
+  if (['gross', 'micro', 'recognize', 'batch', 'report'].includes(raw)) {
+    return { name: raw, page: raw, raw: `#/${raw}` };
+  }
   if (raw === 'quiz/gross' || raw === 'quiz/micro') {
     const kind = raw.split('/')[1];
     return { name: raw, page: kind, kind, quiz: true, raw: `#/${raw}` };
@@ -55,63 +53,78 @@ class App {
     this.navTabButtons = $$('.nav-tab');
     this.soundButtons = $$('[data-sound-toggle]');
     this.motionButton = $('#motion-toggle');
-    this.startButton = $('#start-btn');
-    this.skipLink = $('.skip-link');
+    this.resumeButton = $('#resume-btn');
+    this.resumeLabel = $('#resume-label');
+    this.resumeTarget = $('#resume-target');
     this.chronYear = $('#chron-year');
     this.chronLabel = $('#chron-label');
     this.chronicleEl = $('.chronicle');
-    this.homeStatus = $('#home-status');
+    this.homeVisited = $('#home-visited');
+    this.skipLink = $('.skip-link');
     this.reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    this.manifest = [];
-    this.facts = FALLBACK_FACTS.slice();
-    this.albums = {};
+    this.rows = [];
+    this.book = {};
+    this.rowByI = new Map();
+    this.history = [];
+    this.atlasPixels = [];
+    this.atlasIndex = null;
+    this.recognizer = null;
+    this.batch = null;
+    this.report = null;
     this.pages = {};
-    this.single = null;
-    this.double = null;
+    this.facts = FALLBACK_FACTS.slice();
+    this._chronIndex = 0;
+
+    this.engine = null;
+    this.enginePromise = null;
+    this._engineListeners = new Set();
 
     this.currentPage = 'home';
     this.currentRoute = parseRoute('#/');
     this.warping = false;
     this._warpArrival = false;
     this._returnHomeAnim = false;
+    this._pendingResumeRow = null;
+    this._pendingInspect = null;
+    this._starArtSet = false;
     this._toastTimer = 0;
     this._toastLeaveTimer = 0;
     this._chronTimer = 0;
     this._chronSwapTimer = 0;
-    this._chronIndex = 0;
-    this._starArtSet = false;
 
     this.sound = new SoundBank('./assets/sounds/');
     this.sky = new SkyRenderer($('#sky'), { reducedMotion: this.reducedMotion });
     this._updateSoundUI();
     this._updateMotionUI();
-    this.skipLink?.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (this.currentPage === 'home') {
-        const preferred = this.stars.find((node) => node.dataset.star === '2') || this.startButton;
-        preferred?.focus({ preventScroll: true });
-      } else {
-        this._focusPageHeading(this.currentRoute);
-      }
-    });
     this._bindGlobalEvents();
     this._bindHome();
-    this._setupSingle();
-    this._setupDouble();
   }
 
   async init() {
-    const [manifestResult] = await Promise.all([this._loadManifest(), this._loadHistory()]);
-    this._setupAlbums();
-    if (this.manifest.length) {
-      this.gross.loadDemos({ quiet: true });
-      this.micro.loadDemos({ quiet: true });
-    }
-    this._seedDefaultViewers();
-    this._populateCredits();
-    this._updateHomeStatus();
+    const [rows, book] = await Promise.all([this._loadJson('./demo/atlas.json', []), this._loadJson('./demo/book.json', {})]);
+    await this._loadHistory();
+    this.rows = Array.isArray(rows) ? rows : [];
+    this.book = book && typeof book === 'object' ? book : {};
+    for (const row of this.rows) this.rowByI.set(row.i, row);
+    this.rows.sort((a, b) => a.i - b.i);
+    this._historyLoad();
 
+    this.atlasIndex = new AtlasIndex(this, { rows: this.rows, book: this.book });
+    this.atlasIndex.createPages($('#tpl-atlas'), $('#pages'));
+    this.pages = {
+      home: this.homeScreen,
+      gross: this.atlasIndex.pages.gross.page,
+      micro: this.atlasIndex.pages.micro.page,
+      recognize: $('#page-recognize'),
+      batch: $('#page-batch'),
+      report: $('#page-report')
+    };
+    this.recognizer = new RecognizerPage(this, { book: this.book, atlasIndex: this.atlasIndex });
+    this.batch = new BatchPage(this, { book: this.book, atlasIndex: this.atlasIndex });
+    this.report = new ReportPage(this, { book: this.book, atlasRows: this.rows });
+
+    this._bindNav();
     window.addEventListener('hashchange', () => {
       const route = parseRoute(location.hash);
       if (!route) {
@@ -121,8 +134,8 @@ class App {
         this._renderRoute(route, { fromHash: true });
       }
     });
-    this._bindNav();
     this._syncStarArt();
+    this._updateHomeUI();
 
     let route = parseRoute(location.hash);
     if (!route) {
@@ -131,82 +144,199 @@ class App {
     }
     this._renderRoute(route, { initial: true });
     this.appEl.dataset.ready = 'true';
-    if (!manifestResult.ok) {
-      this.notify('示例图库暂不可用，你仍可选择本地图片体验全部功能。', { duration: 5200 });
-    }
+    // Let the static-hosted preview pixels load in the background; recognition works without them.
+    this._loadAtlasPixels();
+    window.addEventListener('resize', () => this._syncStarArt(), { passive: true });
   }
 
-  /* ───────────── data & credits ───────────── */
-
-  async _loadManifest() {
+  async _loadJson(url, fallback) {
     try {
-      const response = await fetch('./demo/credits.json', { cache: 'no-store' });
+      const response = await fetch(url, { cache: 'force-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (!Array.isArray(data)) throw new Error('invalid manifest');
-      this.manifest = data.filter((entry) => entry && typeof entry.file === 'string' && (entry.kind === 'gross' || entry.kind === 'micro'));
-      return { ok: true };
-    } catch (error) {
-      this.manifest = [];
-      return { ok: false, error };
+      return await response.json();
+    } catch {
+      return fallback;
     }
   }
 
   async _loadHistory() {
     try {
-      const response = await fetch('./assets/history.json', { cache: 'force-cache' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
+      const data = await this._loadJson('./assets/history.json', null);
       if (Array.isArray(data) && data.length) this.facts = data;
-    } catch { /* keep the built-in fallback */ }
+    } catch { /* keep fallback */ }
     this._chronIndex = 0;
     this._renderChronicle();
   }
 
-  _populateCredits() {
-    const count = $('#credits-count');
-    const host = $('#guide-credits');
-    if (!host) return;
-    if (!this.manifest.length) {
-      if (count) count.textContent = '暂不可用';
-      host.textContent = '示例图来源信息暂不可用；你仍然可以使用本地图片浏览和自测。';
-      return;
-    }
-    if (count) count.textContent = `${this.manifest.length} 张 · 公开许可`;
-    const intro = document.createElement('p');
-    intro.textContent = '内置示例仅用于界面功能演示，全部来自公开许可素材；不代表真实病例，也不用于诊断。';
-    const list = document.createElement('ul');
-    for (const entry of this.manifest) {
-      const li = document.createElement('li');
-      const title = document.createElement('b');
-      title.textContent = `${entry.titleZh || entry.file}${entry.kind === 'gross' ? '（大体）' : '（镜下）'}`;
-      const meta = document.createElement('span');
-      meta.textContent = `${entry.author || '作者见来源页'} · ${entry.license || '许可见来源页'} · `;
-      li.append(title, meta);
-      if (entry.sourcePage && /^https?:\/\//i.test(entry.sourcePage)) {
-        const link = document.createElement('a');
-        link.href = entry.sourcePage;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = '来源页 ↗';
-        li.appendChild(link);
+  /* ───────────── local history & local image matching ───────────── */
+
+  _historyLoad() {
+    try {
+      const raw = window.localStorage.getItem(HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const seen = new Set();
+      this.history = [];
+      if (Array.isArray(parsed)) {
+        for (const value of parsed) {
+          if (!Number.isInteger(value) || !this.rowByI.has(value) || seen.has(value)) continue;
+          seen.add(value);
+          this.history.push(value);
+        }
       }
-      list.appendChild(li);
+    } catch { this.history = []; }
+  }
+
+  _historySave() {
+    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(this.history)); } catch { /* session only */ }
+  }
+
+  recordVisit(row) {
+    if (!row || !Number.isInteger(row.i)) return;
+    const before = this.history.length;
+    this.history = this.history.filter((value) => value !== row.i);
+    this.history.push(row.i);
+    if (this.history.length > 2000) this.history = this.history.slice(-2000);
+    this._historySave();
+    this._updateHomeUI();
+  }
+
+  _lastHistoryRow() {
+    if (!this.history.length) return null;
+    return this.rowByI.get(this.history[this.history.length - 1]) || null;
+  }
+
+  _updateHomeUI() {
+    const grossRows = this.rows.filter((r) => r.kind === 'gross');
+    const microRows = this.rows.filter((r) => r.kind === 'micro');
+    const grossIds = new Set(grossRows.map((r) => r.id));
+    const microIds = new Set(microRows.map((r) => r.id));
+    const hintGross = $('[data-home-hint="gross"]');
+    const hintMicro = $('[data-home-hint="micro"]');
+    if (hintGross) hintGross.textContent = `${grossIds.size} 个病变   ·   ${grossRows.length} 张图`;
+    if (hintMicro) hintMicro.textContent = `${microIds.size} 个病变   ·   ${microRows.length} 张图`;
+    if (this.stars[0]) this.stars[0].setAttribute('aria-label', `进入大体标本：${grossIds.size} 个病变，${grossRows.length} 张图`);
+    if (this.stars[1]) this.stars[1].setAttribute('aria-label', `进入病理切片：${microIds.size} 个病变，${microRows.length} 张图`);
+    if (this.homeVisited) this.homeVisited.textContent = `已浏览 ${new Set(this.history).size} / ${this.rows.length} 张`;
+    const last = this._lastHistoryRow();
+    if (last) {
+      this.resumeLabel.textContent = '继续复习';
+      this.resumeTarget.textContent = `${last.kind === 'gross' ? '大体' : '切片'} / ${this.book[last.id]?.name || ''}`;
+      this.resumeButton.title = `继续复习：${last.kind === 'gross' ? '大体标本' : '病理切片'} / ${this.book[last.id]?.name || ''}`;
+    } else {
+      this.resumeLabel.textContent = '开始复习';
+      this.resumeTarget.textContent = '大体标本';
+      this.resumeButton.title = '开始复习 · 大体标本';
     }
-    const full = document.createElement('a');
-    full.className = 'credits-link';
-    full.href = './demo/CREDITS.md';
-    full.target = '_blank';
-    full.rel = 'noopener noreferrer';
-    full.textContent = '查看完整署名与许可 ↗';
-    host.replaceChildren(intro, list, full);
   }
 
-  _demoItems(kind) {
-    return this.manifest.filter((entry) => entry.kind === kind).map(makeDemoItem);
+  async _loadAtlasPixels() {
+    const loadOne = async (row) => {
+      try {
+        const img = await loadImageElement(row.url);
+        const canvas = document.createElement('canvas');
+        canvas.width = 32; canvas.height = 32;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, 32, 32);
+        const data = ctx.getImageData(0, 0, 32, 32).data;
+        const vector = new Uint8Array(32 * 32 * 3);
+        for (let i = 0, j = 0; i < data.length; i += 4) {
+          vector[j++] = data[i]; vector[j++] = data[i + 1]; vector[j++] = data[i + 2];
+        }
+        return { i: row.i, id: row.id, kind: row.kind, pixels: vector, note: row.note || '' };
+      } catch { return null; }
+    };
+    const values = await Promise.all(this.rows.map(loadOne));
+    this.atlasPixels = values.filter(Boolean);
   }
 
-  /* ───────────── UI feedback ───────────── */
+  findLocalMatch(vector) {
+    if (!vector || !this.atlasPixels.length) return null;
+    const distance = (a, b) => {
+      let sum = 0;
+      for (let i = 0; i < a.length; i += 1) sum += Math.abs(a[i] - b[i]);
+      return sum / a.length;
+    };
+    let best = -1; let bestDist = Infinity;
+    for (let j = 0; j < this.atlasPixels.length; j += 1) {
+      const d = distance(this.atlasPixels[j].pixels, vector);
+      if (d < bestDist) { bestDist = d; best = j; }
+    }
+    const ref = this.atlasPixels[best];
+    if (!ref || bestDist > 3.8) return null;
+    for (let j = 0; j < this.atlasPixels.length; j += 1) {
+      const other = this.atlasPixels[j];
+      if (j === best || other.id === ref.id) continue;
+      if (distance(other.pixels, vector) < 4.0) return null;
+    }
+    const row = this.rowByI.get(ref.i);
+    if (!row) return null;
+    return { index: row.i, id: row.id, kind: row.kind, name: this.book[row.id]?.name || row.id, note: row.note || '' };
+  }
+
+  async _vectorFromImage(img) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 32; canvas.height = 32;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, 32, 32);
+    const data = ctx.getImageData(0, 0, 32, 32).data;
+    const vector = new Uint8Array(32 * 32 * 3);
+    for (let i = 0, j = 0; i < data.length; i += 4) {
+      vector[j++] = data[i]; vector[j++] = data[i + 1]; vector[j++] = data[i + 2];
+    }
+    return vector;
+  }
+
+  async matchFile(file) {
+    let item = null;
+    try {
+      item = makeLocalItem(file);
+      const url = await resolveDisplayUrl(item);
+      const img = await loadImageElement(url);
+      const vector = await this._vectorFromImage(img);
+      return this.findLocalMatch(vector);
+    } catch {
+      return null;
+    } finally {
+      disposeItem(item);
+    }
+  }
+
+  /* ───────────── recognition engine (lazy; runs locally) ───────────── */
+
+  async getEngine(onProgress) {
+    if (typeof onProgress === 'function') this._engineListeners.add(onProgress);
+    try {
+      if (this.engine) return this.engine;
+      if (!this.enginePromise) {
+        this.enginePromise = (async () => {
+          const mod = await import('./engine.js');
+          const Engine = mod.SliceEngine || mod.StudyEngine || mod.default;
+          if (typeof Engine !== 'function') throw new Error('识别引擎模块未正确导出');
+          const instance = new Engine();
+          const report = (value) => {
+            for (const listener of this._engineListeners) {
+              try { listener(value); } catch { /* listener errors are ignored */ }
+            }
+          };
+          if (typeof instance.load === 'function') await instance.load(report);
+          else if (typeof instance.init === 'function') await instance.init(report);
+          this.engine = instance;
+          return instance;
+        })().catch((error) => {
+          this.enginePromise = null;
+          const friendly = new Error(`本机识别模型加载失败：${error?.message || error}。请检查网络连接后重试。`);
+          throw friendly;
+        });
+      }
+      return await this.enginePromise;
+    } finally {
+      if (typeof onProgress === 'function') this._engineListeners.delete(onProgress);
+    }
+  }
+
+  /* ───────────── feedback & chrome ───────────── */
 
   notify(message, { duration = 3800 } = {}) {
     if (!this.toastRegion) return;
@@ -254,20 +384,6 @@ class App {
     if (label) label.textContent = running ? '暂停星空' : '启动星空';
   }
 
-  _updateHomeStatus() {
-    if (!this.homeStatus) return;
-    const albums = Object.values(this.albums);
-    const total = albums.reduce((sum, album) => sum + album.items.length, 0);
-    const local = albums.reduce((sum, album) => sum + album.items.filter((item) => !item.builtIn).length, 0);
-    if (!total) {
-      this.homeStatus.textContent = '还没有图片 · 可添加本地图片或载入示例图';
-    } else if (local > 0) {
-      this.homeStatus.textContent = `已备好 ${total} 张 · 其中本地 ${local} 张 · 仅在本页打开`;
-    } else {
-      this.homeStatus.textContent = `示例图库已备好 · ${total} 张 · 仅在本页打开`;
-    }
-  }
-
   /* ───────────── chronicle ───────────── */
 
   _renderChronicle() {
@@ -299,6 +415,11 @@ class App {
     }, this.reducedMotion ? 0 : 280);
   }
 
+  _stopChronicle() {
+    clearInterval(this._chronTimer);
+    this._chronTimer = 0;
+  }
+
   /* ───────────── home / star map ───────────── */
 
   _bindHome() {
@@ -308,22 +429,33 @@ class App {
       node.addEventListener('pointerleave', () => this.sky.setHover(-1));
       node.addEventListener('focus', () => this.sky.setHover(index));
       node.addEventListener('blur', () => this.sky.setHover(-1));
-      node.addEventListener('click', () => this._onStarClick(index));
+      node.addEventListener('click', () => {
+        this._pendingResumeRow = null;
+        this._onStarClick(index);
+      });
     });
-    this.startButton?.addEventListener('click', () => this._onStarClick(2));
+    this.resumeButton?.addEventListener('click', () => {
+      const last = this._lastHistoryRow();
+      if (last) {
+        this._pendingResumeRow = last;
+        this._onStarClick(last.kind === 'micro' ? 1 : 0);
+      } else {
+        this._pendingResumeRow = null;
+        this._onStarClick(0);
+      }
+    });
     this.motionButton?.addEventListener('click', () => {
       this.sky.setMotion(!this.sky.motion);
       this._updateMotionUI();
       if (!this.sky.motion) this.sound.play('tap');
       this._restartChronicle();
     });
-    this.soundButtons.forEach((button) => {
+    for (const button of this.soundButtons) {
       button.addEventListener('click', () => {
         this.sound.toggle();
         this._updateSoundUI();
       });
-    });
-    window.addEventListener('resize', () => this._syncStarArt(), { passive: true });
+    }
   }
 
   _syncStarArt() {
@@ -358,341 +490,23 @@ class App {
     }
   }
 
-  /* ───────────── single viewer ───────────── */
-
-  _setupSingle() {
-    const page = $('#page-single');
-    const viewerRoot = $('#single-viewer');
-    const state = {
-      page,
-      item: null,
-      titleEl: $('#single-title'),
-      resetBtn: page.querySelector('[data-single-action="reset"]'),
-      clearBtn: page.querySelector('[data-single-action="clear"]'),
-      input: $('#single-file')
-    };
-    this.single = state;
-    state.viewer = new ImageViewer(viewerRoot, {
-      metaEl: page.querySelector('.viewer-foot [data-viewer-meta]'),
-      onStateChange: (detail) => this._onSingleViewerState(detail),
-      onEmptyActivate: () => state.input.click()
-    });
-    state.viewer.setItem(null);
-    page.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-single-action]');
-      if (!button || button.disabled || !page.contains(button)) return;
-      const action = button.dataset.singleAction;
-      if (action === 'pick') state.input.click();
-      else if (action === 'reset') state.viewer.reset();
-      else if (action === 'clear') this._clearSingle();
-      else if (action === 'demo') this._loadSingleDemo();
-    });
-    state.input.addEventListener('change', () => {
-      const files = fileListFromInput(state.input);
-      if (files.length) this._singleFromFiles(files);
-    });
-    this._bindDropZone(page, {
-      onFiles: (files) => this._singleFromFiles(files),
-      setActive: (active) => page.classList.toggle('is-dragover', active)
-    });
-  }
-
-  _onSingleViewerState(detail) {
-    const state = this.single;
-    if (!state) return;
-    const item = detail.item;
-    state.resetBtn.disabled = detail.state !== 'image';
-    state.clearBtn.disabled = !item;
-    if (item) {
-      state.titleEl.textContent = item.name;
-      state.titleEl.title = item.name;
-    } else {
-      state.titleEl.textContent = '选择本地图片开始浏览';
-      state.titleEl.removeAttribute('title');
-    }
-  }
-
-  _replaceSingle(item) {
-    const state = this.single;
-    if (!state) return;
-    disposeItem(state.item);
-    state.item = item || null;
-    state.viewer.setItem(state.item);
-  }
-
-  _clearSingle() {
-    if (!this.single?.item) return;
-    this._replaceSingle(null);
-    this.sound.play('tap');
-  }
-
-  _loadSingleDemo() {
-    const demo = this._demoItems('micro')[0] || this._demoItems('gross')[0];
-    if (!demo) {
-      this.notify('示例图库暂不可用，请选择本地图片。');
-      return;
-    }
-    this._replaceSingle(demo);
-    this.sound.play('tap');
-  }
-
-  _singleFromFiles(files) {
-    const supported = files.filter((file) => isSupportedName(file.name));
-    if (!supported.length) {
-      this.notify(`没有找到支持的图片（${ACCEPT_LABEL}）。`);
-      return;
-    }
-    const file = supported[0];
-    this._replaceSingle(makeLocalItem(file));
-    if (supported.length > 1) this.notify(`单图浏览一次显示一张，已打开「${file.name}」。`, { duration: 3000 });
-  }
-
-  /* ───────────── double viewer ───────────── */
-
-  _setupDouble() {
-    const page = $('#page-double');
-    const state = {
-      page,
-      viewers: [],
-      items: [null, null],
-      titles: [$('#double-file-0'), $('#double-file-1')],
-      resets: [],
-      clears: [],
-      inputs: [],
-      panes: $$('.pane', page)
-    };
-    this.double = state;
-    for (let side = 0; side < 2; side += 1) {
-      const pane = state.panes[side];
-      const viewerRoot = $(`#double-viewer-${side}`);
-      state.resets.push(pane.querySelector(`[data-double-action="reset"][data-side="${side}"]`));
-      state.clears.push(pane.querySelector(`[data-double-action="clear"][data-side="${side}"]`));
-      state.inputs.push($(`#double-file-input-${side}`));
-      const viewer = new ImageViewer(viewerRoot, {
-        metaEl: pane.querySelector('.viewer-foot [data-viewer-meta]'),
-        onStateChange: (detail) => this._onDoubleViewerState(side, detail),
-        onEmptyActivate: () => state.inputs[side].click()
-      });
-      state.viewers.push(viewer);
-      viewer.setItem(null);
-      state.inputs[side].addEventListener('change', () => {
-        const files = fileListFromInput(state.inputs[side]);
-        if (files.length) this._doubleFromPicker(side, files);
-      });
-      this._bindDropZone(pane, {
-        onFiles: (files) => this._doubleFromDrop(side, files),
-        setActive: (active) => pane.classList.toggle('is-dragover', active)
-      });
-    }
-    page.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-double-action]');
-      if (!button || button.disabled || !page.contains(button)) return;
-      const side = Number(button.dataset.side);
-      const action = button.dataset.doubleAction;
-      if (action === 'pick') state.inputs[side].click();
-      else if (action === 'reset') state.viewers[side].reset();
-      else if (action === 'clear') this._clearDouble(side);
-      else if (action === 'demo') this._loadDoubleDemo(side);
-    });
-  }
-
-  _onDoubleViewerState(side, detail) {
-    const state = this.double;
-    if (!state) return;
-    const item = state.items[side];
-    state.resets[side].disabled = detail.state !== 'image';
-    state.clears[side].disabled = !item;
-    if (item) {
-      state.titles[side].textContent = item.name;
-      state.titles[side].title = item.name;
-    } else {
-      state.titles[side].textContent = '可同时选择两张图片';
-      state.titles[side].removeAttribute('title');
-    }
-  }
-
-  _setDoubleItem(side, item) {
-    const state = this.double;
-    if (!state) return;
-    disposeItem(state.items[side]);
-    state.items[side] = item || null;
-    state.viewers[side].setItem(state.items[side]);
-  }
-
-  _clearDouble(side) {
-    if (!this.double?.items[side]) return;
-    this._setDoubleItem(side, null);
-    this.sound.play('tap');
-  }
-
-  _loadDoubleDemo(side) {
-    const primary = side === 0 ? 'gross' : 'micro';
-    const secondary = side === 0 ? 'micro' : 'gross';
-    const demo = this._demoItems(primary)[0] || this._demoItems(secondary)[0];
-    if (!demo) {
-      this.notify('示例图库暂不可用，请选择本地图片。');
-      return;
-    }
-    this._setDoubleItem(side, demo);
-    this.sound.play('tap');
-  }
-
-  _doubleFromPicker(side, files) {
-    const supported = files.filter((file) => isSupportedName(file.name));
-    if (!supported.length) {
-      this.notify(`没有找到支持的图片（${ACCEPT_LABEL}）。`);
-      return;
-    }
-    if (supported.length >= 2) {
-      // Matches the desktop behaviour: selecting two files fills left then right.
-      this._setDoubleItem(0, makeLocalItem(supported[0]));
-      this._setDoubleItem(1, makeLocalItem(supported[1]));
-      if (supported.length > 2) this.notify('双图对照一次展示两张，已打开所选的前两张。', { duration: 3000 });
-    } else {
-      this._setDoubleItem(side, makeLocalItem(supported[0]));
-    }
-  }
-
-  _doubleFromDrop(side, files) {
-    const supported = files.filter((file) => isSupportedName(file.name));
-    if (!supported.length) {
-      this.notify(`没有找到支持的图片（${ACCEPT_LABEL}）。`);
-      return;
-    }
-    if (supported.length >= 2) {
-      // Matches the desktop behaviour: two or more dropped files fill left, then right.
-      this._setDoubleItem(0, makeLocalItem(supported[0]));
-      this._setDoubleItem(1, makeLocalItem(supported[1]));
-      if (supported.length > 2) this.notify('每侧只保留一张图片；已取拖入内容中的前两张。', { duration: 3000 });
-    } else {
-      this._setDoubleItem(side, makeLocalItem(supported[0]));
-    }
-  }
-
-  _seedDefaultViewers() {
-    const micro = this._demoItems('micro');
-    const gross = this._demoItems('gross');
-    if (micro[0] || gross[0]) this._replaceSingle(micro[0] || gross[0]);
-    const left = gross[0] || micro[0] || null;
-    const right = micro[0] || gross[1] || null;
-    if (left) this._setDoubleItem(0, left);
-    if (right) this._setDoubleItem(1, right);
-  }
-
-  /* ───────────── drag & drop helper ───────────── */
-
-  _hasFiles(event) {
-    const types = event.dataTransfer && event.dataTransfer.types;
-    return Boolean(types && Array.from(types).includes('Files'));
-  }
-
-  _bindDropZone(element, { onFiles, setActive }) {
-    let depth = 0;
-    element.addEventListener('dragenter', (event) => {
-      if (!this._hasFiles(event)) return;
-      event.preventDefault();
-      depth += 1;
-      setActive(true);
-    });
-    element.addEventListener('dragover', (event) => {
-      if (!this._hasFiles(event)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
-      setActive(true);
-    });
-    element.addEventListener('dragleave', (event) => {
-      if (!this._hasFiles(event)) return;
-      depth = Math.max(0, depth - 1);
-      if (!depth) setActive(false);
-    });
-    element.addEventListener('drop', async (event) => {
-      if (!this._hasFiles(event)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      depth = 0;
-      setActive(false);
-      try {
-        const files = await collectDroppedFiles(event.dataTransfer);
-        if (!files.length) {
-          this.notify('没有找到可读取的图片文件。');
-          return;
-        }
-        onFiles(files);
-      } catch {
-        this.notify('读取拖入的内容失败，请改用按钮选择。');
-      }
-    });
-  }
-
-  /* ───────────── navigation & routing ───────────── */
-
-  _bindGlobalEvents() {
-    document.addEventListener('keydown', (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'm') {
-        event.preventDefault();
-        this.sound.toggle();
-        this._updateSoundUI();
-        return;
-      }
-      if (event.altKey && event.key === 'Home') {
-        event.preventDefault();
-        this._goHome();
-        return;
-      }
-      if (event.key === 'Escape' && !event.defaultPrevented) {
-        if (this.currentPage !== 'home') {
-          event.preventDefault();
-          this._goHome();
-        }
-        return;
-      }
-      if (this.currentPage === 'home' || event.defaultPrevented) return;
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      const album = this.albums[this.currentPage];
-      if (!album) return;
-      event.preventDefault();
-      album.move(event.key === 'ArrowLeft' ? -1 : 1);
-    });
-    // Dropping a file outside a drop zone must never navigate the tab away.
-    window.addEventListener('dragover', (event) => {
-      if (this._hasFiles(event)) event.preventDefault();
-    });
-    window.addEventListener('drop', (event) => {
-      if (!this._hasFiles(event)) return;
-      event.preventDefault();
-      if (!this.currentPage || this.currentPage === 'home') {
-        this.notify('先打开单图浏览、双图对照或相册，再把图片拖进来。', { duration: 3200 });
-      } else if (this.currentPage === 'guide') {
-        this.notify('请到「单图浏览」「双图对照」或相册页面拖入图片。', { duration: 3200 });
-      } else if (this.currentPage === 'double') {
-        this.notify('请把图片拖进左栏或右栏，或点击该栏的「选择图片」。', { duration: 3200 });
-      }
-    });
-  }
+  /* ───────────── navigation ───────────── */
 
   _bindNav() {
     for (const tabButton of this.navTabButtons) {
       tabButton.addEventListener('click', () => {
         const tab = tabButton.dataset.tab;
-        if (!tab) return;
-        if (this.currentPage === tab) {
-          const album = this.albums[tab];
-          if (album && album.testing) {
-            album.resetFilter();
-            history.replaceState(null, '', `#/${tab}`);
-            this.currentRoute = parseRoute(`#/${tab}`);
-          }
+        if (!tab || !PAGE_META[tab]) return;
+        if (this.currentPage === tab && !(this.currentRoute?.quiz)) {
           this._focusPageHeading(this.currentRoute);
           return;
         }
         this.sound.play('tab');
         this._warpArrival = false;
         this._returnHomeAnim = false;
-        this._setHash(`#/${tab}`);
+        this._pendingResumeRow = null;
+        this._pendingInspect = null;
+        this._setHash(PAGE_META[tab].hash);
       });
     }
     for (const homeLink of $$('[data-home-link]')) {
@@ -708,17 +522,26 @@ class App {
     this.sound.play(this.sky.motion ? 'home' : 'tab');
     this._returnHomeAnim = true;
     this._warpArrival = false;
+    this._pendingResumeRow = null;
+    this._pendingInspect = null;
     this._setHash('#/');
   }
 
-  _setHash(target) {
-    if (location.hash === target) this._renderRouteIfPossible(target);
-    else location.hash = target;
+  openPage(page, { from = 'nav' } = {}) {
+    if (!PAGE_META[page]) return;
+    if (this.currentPage === page) {
+      this._renderRoute(parseRoute(PAGE_META[page].hash), { fromHash: true });
+      return;
+    }
+    this._warpArrival = false;
+    this._returnHomeAnim = false;
+    if (from === 'nav') this.sound.play('tab');
+    this._setHash(PAGE_META[page].hash);
   }
 
-  _renderRouteIfPossible(target) {
-    const route = parseRoute(target);
-    if (route) this._renderRoute(route, { fromHash: true });
+  _setHash(target) {
+    if (location.hash === target) this._renderRoute(parseRoute(target), { fromHash: true });
+    else location.hash = target;
   }
 
   _syncNav(route) {
@@ -733,11 +556,10 @@ class App {
 
   _focusPageHeading(route = this.currentRoute) {
     let target = null;
-    if (route.quiz && route.kind) target = this.albums[route.kind]?.refs.title;
-    else if (route.page === 'gross' || route.page === 'micro') target = this.albums[route.page]?.refs.heading;
-    else if (route.page === 'single') target = $('#single-heading');
-    else if (route.page === 'double') target = $('#double-heading');
-    else if (route.page === 'guide') target = $('#guide-heading');
+    if (route.page === 'gross' || route.page === 'micro') target = this.atlasIndex.pages[route.page]?.refs.title;
+    else if (route.page === 'recognize') target = $('#recognize-heading');
+    else if (route.page === 'batch') target = $('#batch-heading');
+    else if (route.page === 'report') target = $('#report-heading');
     if (target) {
       try { target.focus({ preventScroll: true }); } catch { target.focus(); }
     }
@@ -746,10 +568,13 @@ class App {
   _renderRoute(route, { initial = false } = {}) {
     const previousPage = this.currentPage;
     const previousName = this.currentRoute ? this.currentRoute.name : null;
+    if (previousPage !== route.page && previousPage !== 'home') {
+      this.pages[previousPage]?.onLeave?.();
+    }
     this.currentRoute = route;
     this.currentPage = route.page;
-    const isHome = route.page === 'home';
     this.appEl.dataset.page = route.page;
+    const isHome = route.page === 'home';
     this.homeScreen.classList.remove('is-warping');
     this.homeScreen.hidden = !isHome;
     this.topnav.hidden = isHome;
@@ -769,25 +594,20 @@ class App {
       this.pageFoot.classList.remove('light');
       this.sky.setMode('home');
       this._restartChronicle();
-      if (previousPage !== 'home' && !initial) {
-        if (this._returnHomeAnim) {
-          this.homeScreen.classList.remove('home-return');
-          void this.homeScreen.offsetWidth;
-          this.homeScreen.classList.add('home-return');
-          clearTimeout(this._homeReturnTimer);
-          this._homeReturnTimer = setTimeout(() => this.homeScreen.classList.remove('home-return'), 620);
-        }
+      if (previousPage !== 'home' && !initial && this._returnHomeAnim) {
+        this.homeScreen.classList.remove('home-return');
+        void this.homeScreen.offsetWidth;
+        this.homeScreen.classList.add('home-return');
+        clearTimeout(this._homeReturnTimer);
+        this._homeReturnTimer = setTimeout(() => this.homeScreen.classList.remove('home-return'), 620);
       }
       this._returnHomeAnim = false;
       this._warpArrival = false;
       document.title = PAGE_META.home.title;
-      this._updateHomeStatus();
+      this._updateHomeUI();
       this._syncStarArt();
       if (!initial && previousPage !== 'home') {
-        requestAnimationFrame(() => {
-          const preferred = this.stars.find((node) => node.dataset.star === '2') || this.startButton;
-          preferred?.focus({ preventScroll: true });
-        });
+        requestAnimationFrame(() => this.resumeButton?.focus({ preventScroll: true }));
       }
       return;
     }
@@ -799,17 +619,32 @@ class App {
     this.pageFoot.classList.toggle('light', Boolean(meta.light));
     this.sky.setMode('page');
     this._syncNav(route);
-    const pageEl = this.pages[route.page];
-
-    if (route.quiz && this.albums[route.kind]) {
-      this.albums[route.kind].enterQuiz();
-    }
-    if (this.albums[route.page]) this.albums[route.page].show();
-
-    const quizTitle = route.kind === 'gross' ? '大体自测' : '切片自测';
-    document.title = `${route.quiz ? quizTitle : meta.title} · PathoNova 2.2 网页演示`;
     window.scrollTo(0, 0);
 
+    const album = this.atlasIndex.pages[route.page];
+    if (album) {
+      if (route.quiz) {
+        this._pendingResumeRow = null;
+        album.enterQuiz();
+      } else {
+        const pending = this._pendingResumeRow;
+        this._pendingResumeRow = null;
+        if (pending && pending.kind === route.page) album.jumpToRow(pending);
+        album.onShow();
+      }
+    } else if (route.page === 'recognize') {
+      this.recognizer.onShow();
+      const pending = this._pendingInspect;
+      this._pendingInspect = null;
+      if (pending) this.recognizer.inspect(pending.file, pending.mode, pending.site);
+    } else if (route.page === 'batch') {
+      this.batch.onShow();
+    } else if (route.page === 'report') {
+      this.report.onShow();
+    }
+
+    const quizTitle = route.kind === 'gross' ? '大体自测' : '切片自测';
+    document.title = `${route.quiz ? quizTitle : meta.title} · PathoNova 2.2 本地版`;
     const arrivedByWarp = this._warpArrival;
     this._warpArrival = false;
     const shouldReveal = arrivedByWarp || (!initial && previousPage !== 'home' && previousName !== route.name);
@@ -817,53 +652,90 @@ class App {
       for (const [name, element] of Object.entries(this.pages)) {
         if (name !== 'home') element.classList.remove('page-reveal');
       }
+      const pageEl = this.pages[route.page];
       void pageEl.offsetWidth;
       pageEl.classList.add('page-reveal');
       clearTimeout(this._revealTimer);
       this._revealTimer = setTimeout(() => pageEl.classList.remove('page-reveal'), 580);
     }
     if (arrivedByWarp) this._flashVeil();
-    if (initial || previousName !== route.name) {
-      requestAnimationFrame(() => this._focusPageHeading(route));
-    }
+    if (initial || previousName !== route.name) requestAnimationFrame(() => this._focusPageHeading(route));
   }
 
-  _stopChronicle() {
-    clearInterval(this._chronTimer);
-    this._chronTimer = 0;
+  inspectBatchItem(item, mode, site) {
+    if (!item || !item.file) return;
+    this._pendingInspect = { file: item.file, mode: mode || 'auto', site: site || '' };
+    this.openPage('recognize', { from: 'batch' });
   }
 
-  _setupAlbums() {
-    const template = $('#tpl-album');
-    const pagesRoot = $('#pages');
-    const options = {
-      manifest: this.manifest,
-      template,
-      pagesRoot,
-      sound: this.sound,
-      onNotify: (message, options) => this.notify(message, options),
-      onUpdate: () => this._updateHomeStatus()
-    };
-    this.gross = new Album({ ...options, kind: 'gross', route: 'gross', pageId: 'page-gross' });
-    this.micro = new Album({ ...options, kind: 'micro', route: 'micro', pageId: 'page-micro' });
-    this.albums = { gross: this.gross, micro: this.micro };
-    this.pages = {
-      home: this.homeScreen,
-      gross: this.gross.page,
-      micro: this.micro.page,
-      single: $('#page-single'),
-      double: $('#page-double'),
-      guide: $('#page-guide')
-    };
+  /* ───────────── global events ───────────── */
+
+  _bindGlobalEvents() {
+    this.skipLink?.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (this.currentPage === 'home') {
+        const preferred = this.stars.find((node) => node.dataset.star === '2') || this.resumeButton;
+        preferred?.focus({ preventScroll: true });
+      } else {
+        this._focusPageHeading(this.currentRoute);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'm') {
+        event.preventDefault();
+        this.sound.toggle();
+        this._updateSoundUI();
+        return;
+      }
+      if (event.altKey && event.key === 'Home') {
+        event.preventDefault();
+        this._goHome();
+        return;
+      }
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (this.currentPage !== 'home') {
+          event.preventDefault();
+          this._goHome();
+        }
+        return;
+      }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+      if (this.currentPage !== 'gross' && this.currentPage !== 'micro') return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const album = this.atlasIndex.pages[this.currentPage];
+      if (!album) return;
+      event.preventDefault();
+      album.move(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    window.addEventListener('dragover', (event) => {
+      if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault();
+    });
+    window.addEventListener('drop', (event) => {
+      if (!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes('Files')) return;
+      event.preventDefault();
+      if (this.currentPage === 'home' || this.currentPage === 'report' || this.currentPage === 'gross' || this.currentPage === 'micro') {
+        this.notify('请到「图像识别」或「批量识别」页面添加图片，或直接点击星系浏览图谱。', { duration: 3400 });
+      }
+    });
   }
 }
 
 const app = new App();
 app.init().catch((error) => {
-  // Keep the UI honest if a browser API fails during boot.
   console.error('PathoNova demo failed to start:', error);
   const appEl = document.getElementById('app');
   if (appEl) appEl.dataset.ready = 'error';
-  const status = document.getElementById('home-status');
+  const status = document.getElementById('home-visited');
   if (status) status.textContent = '页面初始化遇到问题，请刷新重试';
 });
+
+// Expose a tiny read-only inspection hook for local tests and debugging.
+window.__pathonova = {
+  get page() { return app.currentPage; },
+  get rows() { return app.rows; },
+  get book() { return app.book; },
+  get history() { return app.history.slice(); },
+  get engineReady() { return Boolean(app.engine); }
+};

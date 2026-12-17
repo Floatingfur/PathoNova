@@ -1,7 +1,7 @@
 {
-  "name": "PathoNova · 星辰 · 病理读片室 — 2.2 网页演示",
+  "name": "PathoNova · 星辰 · 病理读片室 — 2.2 本地版网页演示",
   "short_name": "PathoNova",
-  "description": "不用下载的病理读片室：本地整理、放大对照与文件名自测。",
+  "description": "按研究版还原的病理读片室：星图、图谱、自测、本机切片识别与批量识别。本地图片不上传。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
