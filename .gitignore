@@ -99,3 +99,4 @@ web/public/demo/_work/
 # Rendered documentation images for the web demo.
 !/docs/web-demo-*.png
 !/docs/web-demo-*.jpg
+!/docs/PathoNova-2.2-web-demo-retro.md
