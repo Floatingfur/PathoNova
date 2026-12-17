@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#050817">
+  <meta name="description" content="PathoNova 2.2 公开免费版全功能网页演示：无需下载，在浏览器里整理大体标本与病理切片图片、放大查看、双图对照，并按文件名自测。你导入的图片只在本机打开，绝不上传。">
+  <meta property="og:title" content="PathoNova · 星辰 · 病理读片室 — 2.2 网页演示">
+  <meta property="og:description" content="点击即用，不用下载。七大入口完整还原公开免费版，图片只在本机打开，不上传。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://floatingfur.github.io/PathoNova/">
+  <meta property="og:image" content="https://floatingfur.github.io/PathoNova/assets/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>PathoNova · 星辰 · 病理读片室 — 2.2 网页演示</title>
+  <link rel="icon" href="./assets/app_icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/app_icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">跳到主要内容</a>
+  <div class="app" id="app" data-page="home" data-ready="false" data-sound="on" data-motion="on">
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <section class="home-screen" id="home-screen" aria-labelledby="brand-title">
+      <header class="home-head">
+        <div class="brand">
+          <div class="brand-kicker">
+            <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.55 5.9 3.9 9.35 10.2 10.2-6.3.85-9.65 4.3-10.2 10.2C11.45 16.3 8.1 12.85 1.8 12 8.1 11.15 11.45 7.7 12 1.8Z"/></svg>
+            <span>星辰 · 病理读片室</span>
+            <span class="demo-chip">2.2 网页演示</span>
+          </div>
+          <h1 class="wordmark" id="brand-title">PathoNova</h1>
+          <p class="tagline">于微观之中，见万千星辰。</p>
+        </div>
+        <div class="home-controls">
+          <button class="glass-btn sound-btn" type="button" data-sound-toggle aria-pressed="true" aria-label="关闭音效" title="关闭音效 · Ctrl+M">
+            <svg class="icon icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.3L11.5 5v14l-4.2-4.2H4V9.2Z"/><path d="M15 8.6c1.8 1.8 1.8 5 0 6.8M17.8 6c3.1 3.1 3.1 8.9 0 12"/></svg>
+            <svg class="icon icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.3L11.5 5v14l-4.2-4.2H4V9.2Z"/><path d="m15.5 9 5 6m0-6-5 6"/></svg>
+            <span class="sound-label">音效开</span>
+          </button>
+          <button class="glass-btn motion-btn" type="button" id="motion-toggle" aria-pressed="true" aria-label="暂停星空" title="暂停星空动画">
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5.5 10 6.5-10 6.5v-13Z"/></svg>
+            <span class="motion-label">暂停星空</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="star-map" id="star-map" aria-label="星图导航">
+        <button class="star-node primary" type="button" data-star="0" style="--x:24.2%; --y:30.7%; --tint:#ffce82;" aria-label="进入大体标本：导入标本照片">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">大体标本</span><span class="star-hint">导入标本照片</span></span>
+        </button>
+        <button class="star-node primary" type="button" data-star="1" style="--x:76.2%; --y:25.8%; --tint:#acdfff;" aria-label="进入病理切片：导入镜下图片">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">病理切片</span><span class="star-hint">导入镜下图片</span></span>
+        </button>
+        <button class="star-node center" type="button" data-star="2" style="--x:50%; --y:42.1%; --tint:#bcb2ff;" aria-label="进入单图浏览：拖入图片放大查看">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">单图浏览</span><span class="star-hint">拖入图片放大查看</span></span>
+        </button>
+        <button class="star-node satellite" type="button" data-star="3" style="--x:66.6%; --y:70.4%; --tint:#7defed;" aria-label="进入双图对照：并排查看细节">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">双图对照</span><span class="star-hint">并排查看细节</span></span>
+        </button>
+        <button class="star-node satellite" type="button" data-star="4" style="--x:33.1%; --y:72.3%; --tint:#c2d6ff;" aria-label="进入使用指南：从这里开始">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">使用指南</span><span class="star-hint">从这里开始</span></span>
+        </button>
+        <button class="star-node satellite quiz-star" type="button" data-star="5" style="--x:12.5%; --y:58.6%; --tint:#ffb19a;" aria-label="进入大体自测：隐藏文件名">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">大体自测</span><span class="star-hint">隐藏文件名</span></span>
+        </button>
+        <button class="star-node satellite quiz-star" type="button" data-star="6" style="--x:87.5%; --y:55%; --tint:#91ceff;" aria-label="进入切片自测：隐藏文件名">
+          <span class="star-art" aria-hidden="true"></span>
+          <span class="star-label"><span class="star-name">切片自测</span><span class="star-hint">隐藏文件名</span></span>
+        </button>
+      </nav>
+
+      <footer class="home-foot">
+        <div class="foot-start">
+          <button class="start-pill" id="start-btn" type="button">
+            <span>开始看图</span><i>·</i><span>单图浏览</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/></svg>
+          </button>
+          <p class="home-tip">点击任意星系即可体验 · 无需下载 · 示例图库已备好</p>
+        </div>
+        <div class="chronicle" aria-label="医学年表">
+          <span class="chron-kicker">医学年表 <i>/</i> <b id="chron-year">1543</b></span>
+          <span class="chron-label" id="chron-label">维萨里 · 《人体构造》</span>
+        </div>
+        <div class="foot-status">
+          <span class="local-line"><span class="live-dot" aria-hidden="true"></span><span id="home-status">正在准备示例图库…</span></span>
+          <span class="disclaimer-line">本地处理 · 图片不上传 · 仅供课程复习，不能用于临床诊断</span>
+        </div>
+      </footer>
+    </section>
+
+    <header class="topnav" id="topnav" hidden>
+      <a class="nav-brand" href="#/" data-home-link title="返回星图" aria-label="PathoNova 返回星图">
+        <img src="./assets/app_icon.png" width="30" height="30" alt="">
+        <span>PathoNova</span>
+      </a>
+      <nav class="nav-tabs" aria-label="页面导航">
+        <button class="nav-home" type="button" data-home-link><span aria-hidden="true">✦</span> 返回星图</button>
+        <button class="nav-tab" type="button" data-tab="gross">大体标本</button>
+        <button class="nav-tab" type="button" data-tab="micro">病理切片</button>
+        <button class="nav-tab" type="button" data-tab="single">单图浏览</button>
+        <button class="nav-tab" type="button" data-tab="double">双图对照</button>
+        <button class="nav-tab" type="button" data-tab="guide">使用指南</button>
+      </nav>
+      <button class="glass-btn sound-btn nav-sound" type="button" data-sound-toggle aria-pressed="true" aria-label="关闭音效" title="关闭音效 · Ctrl+M">
+        <svg class="icon icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.3L11.5 5v14l-4.2-4.2H4V9.2Z"/><path d="M15 8.6c1.8 1.8 1.8 5 0 6.8M17.8 6c3.1 3.1 3.1 8.9 0 12"/></svg>
+        <svg class="icon icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.3L11.5 5v14l-4.2-4.2H4V9.2Z"/><path d="m15.5 9 5 6m0-6-5 6"/></svg>
+        <span class="sound-label">音效开</span>
+      </button>
+    </header>
+
+    <main class="workspace" id="workspace" hidden>
+      <div id="pages">
+        <section class="page viewer-page single-page" id="page-single" data-page="single" aria-labelledby="single-heading" hidden>
+          <div class="panel single-panel">
+            <div class="viewer-head">
+              <div class="heading-group">
+                <span class="eyebrow">单图浏览 · SINGLE VIEW</span>
+                <h2 class="panel-title" id="single-heading" tabindex="-1">单图浏览</h2>
+              </div>
+              <div class="panel-actions">
+                <button class="btn primary" type="button" data-single-action="pick">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>选择图片
+                </button>
+                <button class="btn" type="button" data-single-action="reset" data-requires-image disabled>复位</button>
+                <button class="btn" type="button" data-single-action="clear" data-requires-item disabled>清空</button>
+              </div>
+            </div>
+            <div class="caption-row">
+              <h3 class="file-caption" id="single-title">选择本地图片开始浏览</h3>
+              <span class="status-tag"><span class="live-dot" aria-hidden="true"></span>只在本机打开</span>
+            </div>
+            <div class="viewer" id="single-viewer" data-viewer>
+              <div class="viewer-viewport" tabindex="0" role="group" aria-label="单图查看区：滚轮缩放，拖动平移，双击复位">
+                <img class="viewer-img" alt="" draggable="false">
+                <div class="viewer-empty" data-viewer-empty>
+                  <div class="empty-glyph" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32"/></svg>
+                  </div>
+                  <p class="empty-message">点击打开图片，或拖入图片和文件夹</p>
+                  <p class="empty-detail">支持 JPEG、PNG、BMP、WebP、TIFF</p>
+                  <div class="empty-actions">
+                    <button class="btn primary" type="button" data-single-action="pick">选择本地图片</button>
+                    <button class="btn" type="button" data-single-action="demo">使用示例图</button>
+                  </div>
+                </div>
+                <div class="viewer-loading" data-viewer-loading hidden><span class="spinner" aria-hidden="true"></span><span>正在本机解码…</span></div>
+                <div class="viewer-error" data-viewer-error hidden>
+                  <div class="empty-glyph error-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8 8 38h32L24 8Zm0 11v10m0 5v1"/></svg></div>
+                  <strong>图片无法读取</strong>
+                  <span>文件可能已损坏，或该格式暂不支持。</span>
+                </div>
+                <div class="viewer-toolbar" data-viewer-toolbar hidden role="group" aria-label="缩放控制">
+                  <button type="button" data-viewer-action="zoom-out" aria-label="缩小" title="缩小（−）">−</button>
+                  <span class="zoom-readout" data-viewer-zoom>100%</span>
+                  <button type="button" data-viewer-action="zoom-in" aria-label="放大" title="放大（+）">＋</button>
+                  <span class="tool-divider" aria-hidden="true"></span>
+                  <button type="button" class="reset-btn" data-viewer-action="reset" aria-label="复位视图" title="复位（双击或 0）">复位</button>
+                </div>
+              </div>
+            </div>
+            <div class="viewer-foot">
+              <span class="viewer-meta" data-viewer-meta>支持 JPEG、PNG、BMP、WebP、TIFF</span>
+              <span class="viewer-hint">滚轮缩放 · 拖动平移 · 双击复位</span>
+            </div>
+            <input type="file" id="single-file" hidden accept=".jpg,.jpeg,.png,.bmp,.webp,.tif,.tiff,image/jpeg,image/png,image/bmp,image/webp,image/tiff">
+          </div>
+        </section>
+
+        <section class="page viewer-page double-page" id="page-double" data-page="double" aria-labelledby="double-heading" hidden>
+          <h2 class="sr-only" id="double-heading" tabindex="-1">双图对照</h2>
+          <div class="double-grid">
+            <article class="panel pane" data-pane="0" aria-labelledby="double-title-label-0">
+              <div class="viewer-head">
+                <div class="heading-group">
+                  <span class="eyebrow">并排对照 · LEFT</span>
+                  <h3 class="panel-title pane-title" id="double-title-label-0">左图</h3>
+                </div>
+                <div class="panel-actions">
+                  <button class="btn primary" type="button" data-double-action="pick" data-side="0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>选择图片</button>
+                  <button class="btn" type="button" data-double-action="reset" data-side="0" data-requires-image-0 disabled>复位</button>
+                  <button class="btn" type="button" data-double-action="clear" data-side="0" data-requires-item-0 disabled>清空</button>
+                </div>
+              </div>
+              <div class="caption-row">
+                <h4 class="file-caption" id="double-file-0">可同时选择两张图片</h4>
+              </div>
+              <div class="viewer" id="double-viewer-0" data-viewer>
+                <div class="viewer-viewport" tabindex="0" role="group" aria-label="左侧图片查看区：滚轮缩放，拖动平移，双击复位">
+                  <img class="viewer-img" alt="" draggable="false">
+                  <div class="viewer-empty" data-viewer-empty>
+                    <div class="empty-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32"/></svg></div>
+                    <p class="empty-message">点击打开图片，或拖入本栏</p>
+                    <p class="empty-detail">支持 JPEG、PNG、BMP、WebP、TIFF</p>
+                    <div class="empty-actions">
+                      <button class="btn primary" type="button" data-double-action="pick" data-side="0">选择本地图片</button>
+                      <button class="btn" type="button" data-double-action="demo" data-side="0">使用示例图</button>
+                    </div>
+                  </div>
+                  <div class="viewer-loading" data-viewer-loading hidden><span class="spinner" aria-hidden="true"></span><span>正在本机解码…</span></div>
+                  <div class="viewer-error" data-viewer-error hidden>
+                    <div class="empty-glyph error-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8 8 38h32L24 8Zm0 11v10m0 5v1"/></svg></div>
+                    <strong>图片无法读取</strong><span>文件可能已损坏，或该格式暂不支持。</span>
+                  </div>
+                  <div class="viewer-toolbar" data-viewer-toolbar hidden role="group" aria-label="左侧缩放控制">
+                    <button type="button" data-viewer-action="zoom-out" aria-label="缩小" title="缩小（−）">−</button>
+                    <span class="zoom-readout" data-viewer-zoom>100%</span>
+                    <button type="button" data-viewer-action="zoom-in" aria-label="放大" title="放大（+）">＋</button>
+                    <span class="tool-divider" aria-hidden="true"></span>
+                    <button type="button" class="reset-btn" data-viewer-action="reset" aria-label="复位左侧视图" title="复位（双击或 0）">复位</button>
+                  </div>
+                </div>
+              </div>
+              <div class="viewer-foot"><span class="viewer-meta" data-viewer-meta>支持 JPEG、PNG、BMP、WebP、TIFF</span></div>
+              <input type="file" id="double-file-input-0" data-double-input="0" hidden multiple accept=".jpg,.jpeg,.png,.bmp,.webp,.tif,.tiff,image/jpeg,image/png,image/bmp,image/webp,image/tiff">
+            </article>
+            <article class="panel pane" data-pane="1" aria-labelledby="double-title-label-1">
+              <div class="viewer-head">
+                <div class="heading-group">
+                  <span class="eyebrow">并排对照 · RIGHT</span>
+                  <h3 class="panel-title pane-title" id="double-title-label-1">右图</h3>
+                </div>
+                <div class="panel-actions">
+                  <button class="btn primary" type="button" data-double-action="pick" data-side="1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>选择图片</button>
+                  <button class="btn" type="button" data-double-action="reset" data-side="1" data-requires-image-1 disabled>复位</button>
+                  <button class="btn" type="button" data-double-action="clear" data-side="1" data-requires-item-1 disabled>清空</button>
+                </div>
+              </div>
+              <div class="caption-row">
+                <h4 class="file-caption" id="double-file-1">可同时选择两张图片</h4>
+              </div>
+              <div class="viewer" id="double-viewer-1" data-viewer>
+                <div class="viewer-viewport" tabindex="0" role="group" aria-label="右侧图片查看区：滚轮缩放，拖动平移，双击复位">
+                  <img class="viewer-img" alt="" draggable="false">
+                  <div class="viewer-empty" data-viewer-empty>
+                    <div class="empty-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32"/></svg></div>
+                    <p class="empty-message">点击打开图片，或拖入本栏</p>
+                    <p class="empty-detail">支持 JPEG、PNG、BMP、WebP、TIFF</p>
+                    <div class="empty-actions">
+                      <button class="btn primary" type="button" data-double-action="pick" data-side="1">选择本地图片</button>
+                      <button class="btn" type="button" data-double-action="demo" data-side="1">使用示例图</button>
+                    </div>
+                  </div>
+                  <div class="viewer-loading" data-viewer-loading hidden><span class="spinner" aria-hidden="true"></span><span>正在本机解码…</span></div>
+                  <div class="viewer-error" data-viewer-error hidden>
+                    <div class="empty-glyph error-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8 8 38h32L24 8Zm0 11v10m0 5v1"/></svg></div>
+                    <strong>图片无法读取</strong><span>文件可能已损坏，或该格式暂不支持。</span>
+                  </div>
+                  <div class="viewer-toolbar" data-viewer-toolbar hidden role="group" aria-label="右侧缩放控制">
+                    <button type="button" data-viewer-action="zoom-out" aria-label="缩小" title="缩小（−）">−</button>
+                    <span class="zoom-readout" data-viewer-zoom>100%</span>
+                    <button type="button" data-viewer-action="zoom-in" aria-label="放大" title="放大（+）">＋</button>
+                    <span class="tool-divider" aria-hidden="true"></span>
+                    <button type="button" class="reset-btn" data-viewer-action="reset" aria-label="复位右侧视图" title="复位（双击或 0）">复位</button>
+                  </div>
+                </div>
+              </div>
+              <div class="viewer-foot"><span class="viewer-meta" data-viewer-meta>支持 JPEG、PNG、BMP、WebP、TIFF</span></div>
+              <input type="file" id="double-file-input-1" data-double-input="1" hidden multiple accept=".jpg,.jpeg,.png,.bmp,.webp,.tif,.tiff,image/jpeg,image/png,image/bmp,image/webp,image/tiff">
+            </article>
+          </div>
+        </section>
+
+        <section class="page guide-page" id="page-guide" data-page="guide" aria-labelledby="guide-heading" hidden>
+          <div class="guide-wrap">
+            <div class="panel guide-hero">
+              <div class="guide-hero-copy">
+                <span class="eyebrow">使用指南 · START HERE</span>
+                <h2 id="guide-heading" class="guide-title" tabindex="-1">本地读片指南</h2>
+                <p>欢迎来到 PathoNova 网页演示。这里完整还原了 2.2 公开发布免费版的全部功能：把大体标本和镜下图片分开整理、放大观察、并排对照，还能把病名写在文件名里，先看图回忆，再揭晓答案。</p>
+                <div class="guide-pills"><span>零下载</span><span>图片不上传</span><span>刷新即清空</span></div>
+              </div>
+              <div class="guide-art" aria-hidden="true">
+                <div class="art-orbit orbit-a"></div>
+                <div class="art-orbit orbit-b"></div>
+                <div class="art-core"></div>
+                <span class="art-spark spark-a">✦</span>
+                <span class="art-spark spark-b">✦</span>
+                <span class="art-spark spark-c">·</span>
+              </div>
+            </div>
+            <div class="guide-grid">
+              <article class="panel guide-card">
+                <div class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 15.5 9 11l4 3 3-2 4 3M8.5 9.3h.01"/></svg></div>
+                <h3>相册与自测</h3>
+                <ol class="guide-steps">
+                  <li><b>整理图片</b><span>进入「大体标本」或「病理切片」，选择图片、选择文件夹，或直接拖入。两个相册互不混放，文件夹里的子目录也会一并加入。</span></li>
+                  <li><b>回忆病名</b><span>先把自己要练的病名写进文件名。点击「随机自测」，想好后按「显示文件名」揭晓；切到下一张会重新遮住答案。</span></li>
+                  <li><b>恢复浏览</b><span>点击「结束自测」即可恢复按文件名筛选。「清空列表」只清空当前页面，绝不会删除原文件。</span></li>
+                </ol>
+              </article>
+              <article class="panel guide-card">
+                <div class="guide-icon teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.8 4.8M8.2 10.5h4.6M10.5 8.2v4.6"/></svg></div>
+                <h3>浏览与对照</h3>
+                <ol class="guide-steps">
+                  <li><b>查看细节</b><span>在图片上滚动滚轮或双指捏合缩放，拖动平移；双击图片、按 0 或点击「复位」，恢复完整视野。</span></li>
+                  <li><b>对照两图</b><span>把图片拖进左栏或右栏，也可以一次选择两张，自动填满两侧。两栏各自缩放、平移和复位，互不影响。</span></li>
+                  <li><b>图片格式</b><span>支持 JPEG、PNG、BMP、WebP、TIFF；多页图只读首页，TIFF 在浏览器内解码。数字全切片请先导出普通图片。</span></li>
+                </ol>
+              </article>
+              <article class="panel guide-card privacy-card">
+                <div class="guide-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10M12 14v2.4"/></svg></div>
+                <h3>你的图片，不出浏览器</h3>
+                <ul class="privacy-points">
+                  <li><b>不上传</b><span>选择、拖入或粘贴到页面里的本地图片，只在当前标签页的内存中解码与显示，不发送到任何服务器。</span></li>
+                  <li><b>不落盘</b><span>不写入浏览器存储或缓存，不保存文件名与路径；刷新或关闭标签页后自动清空。</span></li>
+                  <li><b>只记一个偏好</b><span>和桌面版一样，只在本机记住音效开关；页面没有统计脚本、外部字体或第三方资源请求。</span></li>
+                </ul>
+              </article>
+            </div>
+            <div class="panel guide-scope">
+              <div class="scope-copy">
+                <span class="scope-badge">演示范围</span>
+                <h3>为什么这里没有「AI 识别」？</h3>
+                <p>本页对应公开发布的 <b>PathoNova 2.2 免费版</b>，七个入口、功能与桌面免费版一致。公开免费版本身不包含 AI 识别、批量识别、数据与评测或课程图谱；本地研究资料、课程图片和模型权重不会上传到网页。本演示因此不生成诊断，也不模拟识别结果。需要离线使用，可前往 <a href="https://github.com/Floatingfur/PathoNova/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases 下载 Windows 免费版</a>。</p>
+              </div>
+              <details class="credits-details" id="credits-details">
+                <summary>演示图片与许可 <span id="credits-count">公开许可示例</span></summary>
+                <div id="guide-credits" class="credits-body"><p>正在读取示例图片来源…</p></div>
+              </details>
+            </div>
+            <p class="guide-disclaimer">仅供病理学课程复习，不能用于临床诊断，也不能替代病理医师的意见。示例图片为公开许可的教学示意素材，不代表真实病例；操作指南、键盘快捷键与本地免费版保持一致。</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="page-foot" id="page-foot" hidden>
+      <span>仅供病理学课程复习，不能用于临床诊断。</span>
+      <span class="foot-local"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10"/></svg>网页演示 · 2.2 公开免费版全功能 · 你导入的图片只在本机打开</span>
+    </footer>
+
+    <div class="transition-veil" id="transition-veil" aria-hidden="true"></div>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <template id="tpl-album">
+    <section class="page album-page" data-page="" data-kind="" aria-labelledby="" hidden>
+      <div class="album-layout">
+        <aside class="panel album-side">
+          <div class="side-heading">
+            <div>
+              <span class="eyebrow album-kicker">ALBUM</span>
+              <h2 class="panel-title album-heading" tabindex="-1"></h2>
+            </div>
+            <span class="count-badge" data-count>0 张</span>
+          </div>
+          <p class="side-lead album-lead"></p>
+          <div class="import-row">
+            <button class="btn primary" type="button" data-action="pick-images">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>选择图片
+            </button>
+            <button class="btn" type="button" data-action="pick-folder">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5Z"/></svg>选择文件夹
+            </button>
+          </div>
+          <div class="search-box" data-search-box>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="5.7"/><path d="m15 15 4.5 4.5"/></svg>
+            <input class="search-input" type="search" data-search placeholder="按文件名筛选" aria-label="按文件名筛选" autocomplete="off" spellcheck="false">
+            <button class="search-clear" type="button" data-search-clear aria-label="清除筛选词" title="清除筛选词" hidden>×</button>
+          </div>
+          <div class="testing-banner" data-testing-banner hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.3A10.8 10.8 0 0 1 12 6.2c5.4 0 9 5.8 9 5.8a16 16 0 0 1-3 3.4M6.1 7.1A16.7 16.7 0 0 0 3 12s3.6 5.8 9 5.8c1.3 0 2.5-.3 3.6-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            <span>自测中 · 已隐藏文件名</span>
+          </div>
+          <div class="file-list-wrap">
+            <ul class="file-list" data-list role="listbox" aria-label="图片列表"></ul>
+            <div class="list-empty" data-list-empty hidden>这个相册还没有图片</div>
+          </div>
+          <div class="side-actions">
+            <button class="btn btn-quiet" type="button" data-action="reset-filter" data-reset>清空筛选</button>
+            <button class="btn btn-quiet" type="button" data-action="clear-all" data-clear title="只清空本页列表，原图保留在你的设备上">清空列表</button>
+          </div>
+          <p class="privacy-micro">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10"/></svg>
+            原图仅在此标签页打开，不会上传
+          </p>
+          <input type="file" hidden multiple accept=".jpg,.jpeg,.png,.bmp,.webp,.tif,.tiff,image/jpeg,image/png,image/bmp,image/webp,image/tiff" data-input-images>
+          <input type="file" hidden multiple webkitdirectory data-input-folder>
+        </aside>
+        <section class="panel album-main">
+          <div class="album-topline">
+            <span class="position-pill" data-position>浏览</span>
+            <div class="album-actions">
+              <button class="btn" type="button" data-action="random-quiz">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.2"/><circle cx="9" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/></svg>随机自测
+              </button>
+              <button class="btn primary" type="button" data-action="toggle-answer" data-reveal>遮住文件名</button>
+            </div>
+          </div>
+          <div class="album-title-row">
+            <div class="album-title-box">
+              <span class="eyebrow" data-title-eyebrow>文件名</span>
+              <h3 class="album-title" data-title tabindex="-1">选择图片开始浏览</h3>
+            </div>
+            <div class="step-actions">
+              <button class="btn" type="button" data-action="prev">上一张</button>
+              <button class="btn" type="button" data-action="next">下一张</button>
+            </div>
+          </div>
+          <div class="viewer album-viewer" data-viewer>
+            <div class="viewer-viewport" tabindex="0" role="group" aria-label="相册图片查看区：滚轮缩放，拖动平移，双击复位">
+              <img class="viewer-img" alt="" draggable="false">
+              <div class="viewer-empty" data-viewer-empty>
+                <div class="empty-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32"/></svg></div>
+                <p class="empty-message" data-empty-message>点击打开图片，或拖入图片和文件夹</p>
+                <p class="empty-detail" data-empty-detail>支持 JPEG、PNG、BMP、WebP、TIFF</p>
+                <div class="empty-actions">
+                  <button class="btn primary" type="button" data-action="pick-images" data-empty-pick>选择图片</button>
+                  <button class="btn" type="button" data-action="load-samples" data-empty-samples>载入示例图</button>
+                  <button class="btn" type="button" data-action="reset-filter" data-empty-reset hidden>清空筛选</button>
+                </div>
+              </div>
+              <div class="viewer-loading" data-viewer-loading hidden><span class="spinner" aria-hidden="true"></span><span>正在本机解码…</span></div>
+              <div class="viewer-error" data-viewer-error hidden>
+                <div class="empty-glyph error-glyph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 8 8 38h32L24 8Zm0 11v10m0 5v1"/></svg></div>
+                <strong>图片无法读取</strong><span>文件可能已损坏，或该格式暂不支持。</span>
+              </div>
+              <div class="viewer-toolbar" data-viewer-toolbar hidden role="group" aria-label="缩放控制">
+                <button type="button" data-viewer-action="zoom-out" aria-label="缩小" title="缩小（−）">−</button>
+                <span class="zoom-readout" data-viewer-zoom>100%</span>
+                <button type="button" data-viewer-action="zoom-in" aria-label="放大" title="放大（+）">＋</button>
+                <span class="tool-divider" aria-hidden="true"></span>
+                <button type="button" class="reset-btn" data-viewer-action="reset" aria-label="复位视图" title="复位（双击或 0）">复位</button>
+              </div>
+            </div>
+          </div>
+          <div class="viewer-foot">
+            <span class="viewer-meta" data-viewer-meta>支持 JPEG、PNG、BMP、WebP、TIFF</span>
+            <span class="viewer-hint">滚轮缩放 · 拖动平移 · 双击复位</span>
+          </div>
+        </section>
+      </div>
+    </section>
+  </template>
+
+  <noscript>
+    <div class="noscript">PathoNova 网页演示需要启用 JavaScript 才能运行。所有图片处理都在你的浏览器内完成，不会上传。</div>
+  </noscript>
+  <script src="./assets/vendor/utif.js"></script>
+  <script type="module" src="./assets/js/main.js"></script>
+</body>
+</html>

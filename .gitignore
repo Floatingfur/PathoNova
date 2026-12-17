@@ -64,3 +64,38 @@
 /dist/
 /work/
 /.venv*/
+
+# Public web demo. Everything under web/ is reviewed as publishable source or
+# public-licensed demo material; never put local study data in this directory.
+!/web/
+!/web/**
+# Keep the web directory from becoming a loophole for private/binary material.
+web/**/.env*
+web/**/*.local.*
+web/**/__pycache__/
+web/**/*.pyc
+web/**/*.pyo
+web/**/*.pfx
+web/**/*.key
+web/**/*.pem
+web/**/*.onnx
+web/**/*.np[yz]
+web/**/*.pth
+web/**/*.pt
+web/**/*.safetensors
+web/**/*.svs
+web/**/*.csv
+web/**/*.pdf
+web/**/*.zip
+web/**/*.7z
+web/**/*.exe
+web/**/*.dll
+web/node_modules/
+web/test-results/
+web/playwright-report/
+web/.playwright/
+web/public/demo/_work/
+
+# Rendered documentation images for the web demo.
+!/docs/web-demo-*.png
+!/docs/web-demo-*.jpg

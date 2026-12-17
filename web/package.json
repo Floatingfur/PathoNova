@@ -1,0 +1,16 @@
+{
+  "name": "pathonova-web-demo",
+  "version": "2.2.0",
+  "private": true,
+  "description": "PathoNova 2.2 公开免费版全功能网页演示",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "utif": "3.1.0"
+  }
+}
