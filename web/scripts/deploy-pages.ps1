@@ -29,10 +29,16 @@ if (-not (Test-Path $creditFile)) { throw 'demo/credits.json is missing; refusin
 if (-not (Test-Path (Join-Path $pub 'index.html'))) { throw 'public/index.html is missing.' }
 
 $blockedExtensions = @('.onnx', '.npz', '.npy', '.pt', '.pth', '.safetensors', '.svs', '.csv', '.pdf', '.zip', '.7z', '.exe', '.dll', '.key', '.pem', '.pfx')
+$allowedModelNames = @('lunit.int8.onnx', 'dinov2.int8.onnx')
+$modelsDir = (Join-Path $pub 'models')
 $publicFiles = @(Get-ChildItem -LiteralPath $pub -Recurse -File -Force)
 foreach ($file in $publicFiles) {
     if ($blockedExtensions -contains $file.Extension.ToLowerInvariant()) {
-        throw "Blocked file type in public directory: $($file.FullName)"
+        $isAllowedModel = ($file.Extension.ToLowerInvariant() -eq '.onnx') -and
+            ($file.DirectoryName -eq $modelsDir) -and ($allowedModelNames -contains $file.Name)
+        if (-not $isAllowedModel) {
+            throw "Blocked file type in public directory: $($file.FullName)"
+        }
     }
     if ($file.Name -like '.env*' -or $file.Name -like '*.local.*') {
         throw "Blocked private-style file in public directory: $($file.FullName)"
@@ -40,8 +46,8 @@ foreach ($file in $publicFiles) {
     if ($file.FullName -match '[\\/]_work[\\/]|[\\/]node_modules[\\/]') {
         throw "Temporary/tooling path in public directory: $($file.FullName)"
     }
-    if ($file.Length -gt 15MB) {
-        throw "Unexpectedly large public file (>15 MB): $($file.FullName)"
+    if ($file.Length -gt 30MB) {
+        throw "Unexpectedly large public file (>30 MB): $($file.FullName)"
     }
 }
 
